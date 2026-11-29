@@ -14,7 +14,11 @@
             "dest": "/build/$1"
         },
         {
-            "src": "/(favicon\\.ico|robots\\.txt)",
+            "src": "/images/(.*)",
+            "dest": "/images/$1"
+        },
+        {
+            "src": "/(favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|robots\\.txt)",
             "dest": "/$1"
         },
         {

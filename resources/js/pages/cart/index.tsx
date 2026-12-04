@@ -26,6 +26,7 @@ import { cartLineStock } from "@/lib/cart-stock";
 import { cn } from "@/lib/utils";
 import { parseRentalQueryDate } from "@/hooks/use-rental-dates";
 import { useCartRentalDates } from "@/hooks/use-cart-rental-dates";
+import { useStorageUrl } from "@/hooks/use-storage-url";
 import {
     destroy as cartDestroy,
     packageVariant as cartPackageVariant,
@@ -919,9 +920,11 @@ function ItemThumbnail({
     name: string;
     href?: string;
 }) {
+    const storageUrl = useStorageUrl();
+
     const content = image ? (
         <img
-            src={`/storage/${image}`}
+            src={storageUrl(image)}
             alt={name}
             loading="lazy"
             className="size-12 rounded-lg border border-border/20 object-cover sm:size-20 sm:rounded-xl"

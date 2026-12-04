@@ -4,7 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Package;
 use App\Models\ProductVariant;
+use App\Support\MediaStorage;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class PackageSeeder extends Seeder
@@ -73,8 +75,8 @@ class PackageSeeder extends Seeder
         $sourcePath = storage_path('app/public/' . self::SOURCE_FOLDER . '/' . $filename);
         $imagePath = self::IMAGE_FOLDER . '/' . $filename;
 
-        if (\Illuminate\Support\Facades\File::isFile($sourcePath)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->put($imagePath, \Illuminate\Support\Facades\File::get($sourcePath));
+        if (File::isFile($sourcePath)) {
+            MediaStorage::publicDisk()->put($imagePath, File::get($sourcePath));
             
             $package->update(['image_path' => $imagePath]);
         }

@@ -38,6 +38,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 import { destroy, update } from '@/routes/admin/products';
 import { cn } from '@/lib/utils';
 
@@ -58,6 +59,7 @@ export function ProductDetailDialog({
     attributes: AttributeOption[];
     onClose: () => void;
 }) {
+    const storageUrl = useStorageUrl();
     const [mode, setMode] = useState<'view' | 'edit'>('view');
     const [processing, setProcessing] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -284,7 +286,7 @@ export function ProductDetailDialog({
                                 <div className="flex flex-col gap-4 sm:flex-row">
                                     {primaryImage ? (
                                         <img
-                                            src={`/storage/${primaryImage.image_path}`}
+                                            src={storageUrl(primaryImage.image_path)}
                                             alt={product.name}
                                             className="h-40 w-full shrink-0 rounded-lg border border-border object-cover sm:w-48"
                                         />
@@ -423,7 +425,7 @@ export function ProductDetailDialog({
                                                     className="relative"
                                                 >
                                                     <img
-                                                        src={`/storage/${img.image_path}`}
+                                                        src={storageUrl(img.image_path)}
                                                         alt={product.name}
                                                         className="aspect-square w-full rounded-md border border-border object-cover"
                                                     />
@@ -868,7 +870,7 @@ export function ProductDetailDialog({
                                             {keptList.map((img, order) => (
                                                 <ImageRow
                                                     key={img.id}
-                                                    src={`/storage/${img.image_path}`}
+                                                    src={storageUrl(img.image_path)}
                                                     label={`Gambar ${order + 1}`}
                                                     checked={primary === order}
                                                     onPrimary={() =>

@@ -31,6 +31,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { PosReceiptDialog, type PosReceiptData } from '@/components/pos/pos-receipt-dialog';
 import { formatDate, formatRupiah } from '@/components/rental-shared';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -187,6 +188,7 @@ export default function PosIndex({
     initialDates,
     initialAvailability,
 }: Props) {
+    const storageUrl = useStorageUrl();
     // Dates & Duration state
     const [startDate, setStartDate] = useState(initialDates.start_date);
     const [endDate, setEndDate] = useState(initialDates.end_date);
@@ -431,7 +433,7 @@ export default function PosIndex({
             id: variant.id,
             name: product.name,
             skuOrInfo: attrValues ? `${variant.sku} • ${attrValues}` : variant.sku,
-            imageUrl: primaryImg ? `/storage/${primaryImg}` : null,
+            imageUrl: primaryImg ? storageUrl(primaryImg) : null,
             quantity: 1,
             maxStock: available,
             dailyPrice: Number(variant.rental_price_per_day),
@@ -493,7 +495,7 @@ export default function PosIndex({
             id: pkg.id,
             name: pkg.name,
             skuOrInfo: `Paket Camping (${pkg.items?.length || 0} item perlengkapan)`,
-            imageUrl: pkg.image_path ? `/storage/${pkg.image_path}` : null,
+            imageUrl: pkg.image_path ? storageUrl(pkg.image_path) : null,
             quantity: 1,
             maxStock: available,
             dailyPrice: Number(pkg.daily_price),
@@ -911,7 +913,7 @@ export default function PosIndex({
                                         totalDays,
                                     ) ?? Number(pkg.daily_price) * totalDays;
 
-                                const pkgImg = pkg.image_path ? `/storage/${pkg.image_path}` : null;
+                                const pkgImg = pkg.image_path ? storageUrl(pkg.image_path) : null;
 
                                 return (
                                     <div
@@ -994,7 +996,7 @@ export default function PosIndex({
                             ).map(({ product, variant }) => {
                                 const primaryImg = product.images?.find((img) => img.is_primary)?.image_path
                                     ?? product.images?.[0]?.image_path;
-                                const prodImgUrl = primaryImg ? `/storage/${primaryImg}` : null;
+                                const prodImgUrl = primaryImg ? storageUrl(primaryImg) : null;
 
                                 const stock = variantStock[variant.id] ?? variant.stock;
                                 const isOutOfStock = stock <= 0;

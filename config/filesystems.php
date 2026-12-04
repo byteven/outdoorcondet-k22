@@ -15,6 +15,18 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    'public_disk' => env('APP_ENV') === 'testing'
+        ? (env('PUBLIC_FILESYSTEM_DISK') ?: 'public')
+        : (env('PUBLIC_FILESYSTEM_DISK')
+            ?: (env('FILESYSTEM_DISK') === 's3' || (env('VERCEL') && env('AWS_BUCKET') && env('AWS_ACCESS_KEY_ID')) ? 's3' : 'public')),
+
+    // shortcut: on Vercel payment proofs share the public media bucket; split into a
+    // separate private bucket (PRIVATE_FILESYSTEM_DISK) if proofs must stay non-public.
+    'private_disk' => env('APP_ENV') === 'testing'
+        ? (env('PRIVATE_FILESYSTEM_DISK') ?: 'local')
+        : (env('PRIVATE_FILESYSTEM_DISK')
+            ?: (env('FILESYSTEM_DISK') === 's3' || (env('VERCEL') && env('AWS_BUCKET') && env('AWS_ACCESS_KEY_ID')) ? 's3' : 'local')),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -55,7 +67,10 @@ return [
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'use_path_style_endpoint' => env(
+                'AWS_USE_PATH_STYLE_ENDPOINT',
+                str_contains((string) env('AWS_ENDPOINT', ''), 'supabase.co'),
+            ),
             'throw' => false,
             'report' => false,
         ],

@@ -8,9 +8,9 @@ use App\Models\ProductVariant;
 use App\Models\Rental;
 use App\Models\RentalPayment;
 use App\Services\CheckoutService;
+use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -124,7 +124,9 @@ class CheckoutController extends Controller
             'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ]);
 
-        $path = $validated['proof']->store('rental-payments', 'local');
+        $path = MediaStorage::ensureStoredPath(
+            $validated['proof']->store('rental-payments', MediaStorage::privateDiskName()),
+        );
 
         $this->checkoutService->recordPayment($rental, $path);
 
@@ -151,8 +153,9 @@ class CheckoutController extends Controller
 
         abort_if($payment === null, 404);
 
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
-        $disk = Storage::disk('local');
+        $disk = MediaStorage::privateDisk();
+
+        abort_unless($disk->exists($payment->proof_path), 404);
 
         return $disk->response($payment->proof_path);
     }
@@ -238,10 +241,10 @@ class CheckoutController extends Controller
 
             $image = ($product->images?->firstWhere('is_primary', true) ?? $product->images->first());
 
-            return $image?->image_path ? '/storage/' . $image->image_path : null;
+            return MediaStorage::publicUrl($image?->image_path);
         }
 
-        return $rentable->image_path ? '/storage/' . $rentable->image_path : null;
+        return MediaStorage::publicUrl($rentable->image_path);
     }
 
     /**
@@ -272,13 +275,9 @@ class CheckoutController extends Controller
             return null;
         }
 
-        $mimeType = (string) \Illuminate\Support\Facades\File::mimeType(
-            Storage::disk('local')->path($payment->proof_path),
-        );
-
         return [
             'url' => route('checkout.payment.proof', ['rental' => $rental->rental_code]),
-            'is_image' => str_starts_with($mimeType, 'image/'),
+            'is_image' => MediaStorage::isImagePath($payment->proof_path),
         ];
     }
 }

@@ -7,11 +7,10 @@ use App\Models\Package;
 use App\Models\ProductVariant;
 use App\Models\Rental;
 use App\Services\RentalWorkflowService;
+use App\Support\MediaStorage;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -166,10 +165,9 @@ class RentalController extends Controller
         $proofUrl = null;
         $proofIsImage = false;
 
-        if ($proofPath && Storage::disk('local')->exists($proofPath)) {
+        if ($proofPath && MediaStorage::privateDisk()->exists($proofPath)) {
             $proofUrl = route('admin.rentals.payment-proof', ['rental' => $rental->rental_code]);
-            $mime = (string) File::mimeType(Storage::disk('local')->path($proofPath));
-            $proofIsImage = str_starts_with($mime, 'image/');
+            $proofIsImage = MediaStorage::isImagePath($proofPath);
         }
 
         $amountToPayOnline = (float) ($rental->payment_type === 'down_payment'
@@ -184,9 +182,9 @@ class RentalController extends Controller
             if ($rentable instanceof ProductVariant) {
                 $product = $rentable->product;
                 $primary = $product?->images?->firstWhere('is_primary', true) ?? $product?->images?->first();
-                $image = $primary?->image_path ? '/storage/'.$primary->image_path : null;
+                $image = MediaStorage::publicUrl($primary?->image_path);
             } elseif ($rentable instanceof Package) {
-                $image = $rentable->image_path ? '/storage/'.$rentable->image_path : null;
+                $image = MediaStorage::publicUrl($rentable->image_path);
             }
 
             return [
@@ -243,8 +241,7 @@ class RentalController extends Controller
 
         abort_if($payment === null, 404);
 
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
-        $disk = Storage::disk('local');
+        $disk = MediaStorage::privateDisk();
 
         abort_unless($disk->exists($payment->proof_path), 404);
 

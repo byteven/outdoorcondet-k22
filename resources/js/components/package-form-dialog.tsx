@@ -36,6 +36,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 import { store, update } from '@/routes/admin/packages';
 
 const STEPS = [
@@ -77,6 +78,7 @@ export function PackageFormDialog({
     onOpenChange?: (open: boolean) => void;
     trigger?: ReactNode;
 }) {
+    const storageUrl = useStorageUrl();
     const isControlled = controlledOpen !== undefined;
     const [internalOpen, setInternalOpen] = useState(false);
     const [step, setStep] = useState(0);
@@ -322,7 +324,7 @@ export function PackageFormDialog({
     const previewSrc =
         imagePreview ??
         (!removeImage && packageRow?.image_path
-            ? `/storage/${packageRow.image_path}`
+            ? storageUrl(packageRow.image_path)
             : null);
 
     return (

@@ -33,6 +33,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 import {
     Table,
     TableBody,
@@ -105,6 +106,7 @@ export default function ProductsIndex({
     attributes,
     filters,
 }: Props) {
+    const storageUrl = useStorageUrl();
     const [search, setSearch] = useState(filters.search);
     const [perPage, setPerPage] = useState(String(filters.per_page));
     const [sortBy, setSortBy] = useState<SortColumn>(filters.sort_by);
@@ -442,7 +444,7 @@ export default function ProductsIndex({
                                                         (img) => img.is_primary,
                                                     ) ?? product.images[0]) ? (
                                                         <img
-                                                            src={`/storage/${(product.images.find((img) => img.is_primary) ?? product.images[0]).image_path}`}
+                                                            src={storageUrl((product.images.find((img) => img.is_primary) ?? product.images[0]).image_path)}
                                                             alt={product.name}
                                                             className="size-8 shrink-0 rounded-md border border-border object-cover"
                                                         />

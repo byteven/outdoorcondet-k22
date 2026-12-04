@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ProductVariant;
 use App\Models\VariantMaintenance;
+use App\Support\MediaStorage;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -90,7 +91,7 @@ class MaintenanceController extends Controller
             $maintenance->setAttribute('product_name', $product?->name ?? 'Produk Tidak Ditemukan');
             $maintenance->setAttribute('sku', $variant?->sku ?? '-');
             $maintenance->setAttribute('attributes_summary', $attributesSummary);
-            $maintenance->setAttribute('image_url', $primaryImage?->image_path ? '/storage/'.$primaryImage->image_path : null);
+            $maintenance->setAttribute('image_url', MediaStorage::publicUrl($primaryImage?->image_path));
             $maintenance->setAttribute('rental_code', $rental?->rental_code);
             $maintenance->setAttribute('customer_name', $customerName);
             $maintenance->setAttribute('reason', $effectiveReason);

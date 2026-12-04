@@ -23,6 +23,8 @@ storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
 storage/app/public/*
+!storage/app/public/seed
+!storage/app/public/seed/**
 storage/app/private/*
 database/*.sqlite
 database/*.sqlite-journal

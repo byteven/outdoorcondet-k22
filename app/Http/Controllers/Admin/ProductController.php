@@ -9,10 +9,10 @@ use App\Models\Attribute;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -145,7 +145,7 @@ class ProductController extends Controller
 
         DB::transaction(function () use ($product): void {
             foreach ($product->images as $image) {
-                Storage::disk('public')->delete($image->image_path);
+                MediaStorage::publicDisk()->delete($image->image_path);
             }
             $product->delete();
         });
@@ -216,9 +216,11 @@ class ProductController extends Controller
             return;
         }
 
+        $diskName = MediaStorage::publicDiskName();
+
         foreach ($request->file('images') as $index => $file) {
             $product->images()->create([
-                'image_path' => $file->store('products', 'public'),
+                'image_path' => MediaStorage::ensureStoredPath($file->store('products', $diskName)),
                 'is_primary' => $index === $primaryIndex,
             ]);
         }
@@ -236,7 +238,7 @@ class ProductController extends Controller
         if (is_array($keepIds)) {
             $removed = $product->images()->whereNotIn('id', $keepIds ?: [0])->get();
             foreach ($removed as $image) {
-                Storage::disk('public')->delete($image->image_path);
+                MediaStorage::publicDisk()->delete($image->image_path);
                 $image->delete();
             }
         }
@@ -245,10 +247,11 @@ class ProductController extends Controller
         $primaryIndex = (int) ($validated['primary_image'] ?? 0);
 
         if ($request->hasFile('images')) {
+            $diskName = MediaStorage::publicDiskName();
             $offset = is_array($keepIds) ? count($keepIds) : $existingCount;
             foreach ($request->file('images') as $index => $file) {
                 $product->images()->create([
-                    'image_path' => $file->store('products', 'public'),
+                    'image_path' => MediaStorage::ensureStoredPath($file->store('products', $diskName)),
                     'is_primary' => ($offset + $index) === $primaryIndex,
                 ]);
             }

@@ -7,10 +7,10 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Support\MediaStorage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductSeeder extends Seeder
@@ -108,9 +108,11 @@ class ProductSeeder extends Seeder
         $imagePath = self::IMAGE_FOLDER . '/' . $filename;
         $secondaryImagePath = self::IMAGE_FOLDER . '/' . $secondaryFilename;
 
+        $disk = MediaStorage::publicDisk();
+
         // Primary image
         if (File::isFile($sourcePath)) {
-            Storage::disk('public')->put($imagePath, File::get($sourcePath));
+            $disk->put($imagePath, File::get($sourcePath));
             
             ProductImage::query()->updateOrCreate(
                 ['product_id' => $product->id, 'is_primary' => true],
@@ -120,7 +122,7 @@ class ProductSeeder extends Seeder
 
         // Secondary image (jika ada)
         if (File::isFile($secondarySourcePath)) {
-            Storage::disk('public')->put($secondaryImagePath, File::get($secondarySourcePath));
+            $disk->put($secondaryImagePath, File::get($secondarySourcePath));
             
             ProductImage::query()->updateOrCreate(
                 ['product_id' => $product->id, 'image_path' => $secondaryImagePath],

@@ -10,3 +10,25 @@ export function cn(...inputs: ClassValue[]) {
 export function toUrl(url: NonNullable<InertiaLinkProps['href']>): string {
     return typeof url === 'string' ? url : url.url;
 }
+
+export function resolveStorageUrl(
+    path: string | null | undefined,
+    baseUrl = '/storage',
+): string {
+    if (!path) {
+        return '';
+    }
+
+    if (
+        path.startsWith('http://') ||
+        path.startsWith('https://') ||
+        path.startsWith('/')
+    ) {
+        return path;
+    }
+
+    const normalizedBase = (baseUrl || '/storage').replace(/\/+$/, '');
+    const normalizedPath = path.replace(/^\/+/, '');
+
+    return `${normalizedBase}/${normalizedPath}`;
+}

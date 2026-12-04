@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { formatRupiah } from '@/components/product-shared';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 import { cn } from '@/lib/utils';
 
 type CatalogCardProps = {
@@ -24,6 +25,7 @@ export function CatalogCard({
     fallbackIcon,
     href,
 }: CatalogCardProps) {
+    const storageUrl = useStorageUrl();
     const isUnavailable = available === 0 || stock === 0;
 
     const card = (
@@ -39,7 +41,7 @@ export function CatalogCard({
             <div className="relative aspect-[4/3] cursor-pointer overflow-hidden rounded-md bg-muted mb-3">
                 {image ? (
                     <img
-                        src={`/storage/${image}`}
+                        src={storageUrl(image)}
                         alt={name}
                         loading="lazy"
                         className={cn(

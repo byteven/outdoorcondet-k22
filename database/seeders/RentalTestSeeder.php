@@ -8,10 +8,10 @@ use App\Models\Rental;
 use App\Models\RentalItem;
 use App\Models\RentalPayment;
 use App\Models\User;
+use App\Support\MediaStorage;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Seeder untuk pengujian sistem availability dan order history.
@@ -53,7 +53,7 @@ class RentalTestSeeder extends Seeder
         $targetProofPath = 'rental-payments/seed-payment-proof.webp';
         
         if (File::isFile($sourceProofPath)) {
-            Storage::disk('local')->put($targetProofPath, File::get($sourceProofPath));
+            MediaStorage::privateDisk()->put($targetProofPath, File::get($sourceProofPath));
         }
 
         // Hapus rental test yang lama

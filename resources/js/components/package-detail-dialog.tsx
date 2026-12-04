@@ -16,6 +16,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { destroy } from '@/routes/admin/packages';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
     day: 'numeric',
@@ -32,6 +33,7 @@ export function PackageDetailDialog({
     onClose: () => void;
     onEdit: (packageRow: PackageRow) => void;
 }) {
+    const storageUrl = useStorageUrl();
     const [deleting, setDeleting] = useState(false);
 
     if (!packageRow) {
@@ -61,7 +63,7 @@ export function PackageDetailDialog({
                         <div className="flex flex-col gap-4 sm:flex-row">
                             {packageRow.image_path ? (
                                 <img
-                                    src={`/storage/${packageRow.image_path}`}
+                                    src={storageUrl(packageRow.image_path)}
                                     alt={packageRow.name}
                                     className="h-40 w-full shrink-0 rounded-lg border border-border object-cover sm:w-48"
                                 />

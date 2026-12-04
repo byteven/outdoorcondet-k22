@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import 'swiper/css';
 import 'swiper/css/navigation';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 import { cn } from '@/lib/utils';
 
 type ImageGalleryProps = {
@@ -27,6 +28,7 @@ export function ImageGallery({
     name,
     className,
 }: ImageGalleryProps) {
+    const storageUrl = useStorageUrl();
     const [mounted, setMounted] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
     const [mainSwiper, setMainSwiper] =
@@ -65,7 +67,7 @@ export function ImageGallery({
             <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border/20 bg-card">
                 {!mounted ? (
                     <img
-                        src={`/storage/${images[0]}`}
+                        src={storageUrl(images[0])}
                         alt={`${name} - 1`}
                         className="h-full w-full object-cover"
                     />
@@ -88,7 +90,7 @@ export function ImageGallery({
                                 className="!h-full"
                             >
                                 <img
-                                    src={`/storage/${image}`}
+                                    src={storageUrl(image)}
                                     alt={`${name} - ${index + 1}`}
                                     className="h-full w-full object-cover"
                                 />
@@ -242,6 +244,8 @@ function ThumbnailButton({
     active: boolean;
     onClick: () => void;
 }) {
+    const storageUrl = useStorageUrl();
+
     return (
         <button
             type="button"
@@ -256,7 +260,7 @@ function ThumbnailButton({
             )}
         >
             <img
-                src={`/storage/${image}`}
+                src={storageUrl(image)}
                 alt=""
                 loading="lazy"
                 className="size-full object-cover"

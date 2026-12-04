@@ -29,6 +29,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useStorageUrl } from '@/hooks/use-storage-url';
 import {
     Table,
     TableBody,
@@ -97,6 +98,7 @@ export default function PackagesIndex({
     products,
     filters,
 }: Props) {
+    const storageUrl = useStorageUrl();
     const [search, setSearch] = useState(filters.search);
     const [perPage, setPerPage] = useState(String(filters.per_page));
     const [sortBy, setSortBy] = useState<SortColumn>(filters.sort_by);
@@ -419,7 +421,7 @@ export default function PackagesIndex({
                                                 <div className="flex items-center gap-2">
                                                     {packageRow.image_path ? (
                                                         <img
-                                                            src={`/storage/${packageRow.image_path}`}
+                                                            src={storageUrl(packageRow.image_path)}
                                                             alt={
                                                                 packageRow.name
                                                             }

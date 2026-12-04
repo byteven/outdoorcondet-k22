@@ -7,11 +7,11 @@ use App\Http\Requests\Admin\StorePackageRequest;
 use App\Http\Requests\Admin\UpdatePackageRequest;
 use App\Models\Package;
 use App\Models\Product;
+use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -229,7 +229,7 @@ class PackageController extends Controller
         $file = $request->file('image');
 
         return $file instanceof UploadedFile
-            ? $file->store('packages', 'public')
+            ? MediaStorage::ensureStoredPath($file->store('packages', MediaStorage::publicDiskName()))
             : null;
     }
 
@@ -239,7 +239,7 @@ class PackageController extends Controller
     private function deleteImage(?string $imagePath): void
     {
         if ($imagePath) {
-            Storage::disk('public')->delete($imagePath);
+            MediaStorage::publicDisk()->delete($imagePath);
         }
     }
 }

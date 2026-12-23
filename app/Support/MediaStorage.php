@@ -149,11 +149,27 @@ final class MediaStorage
             return self::ensureStoredPath($file->store($folder, self::privateDiskName()));
         }
 
-        $response = self::mediaHttp()
-            ->attach('file', self::fileContents($file), $file->getClientOriginalName())
-            ->post($base.'/files', ['folder' => $folder]);
+        try {
+            $response = self::mediaHttp()
+                ->attach('file', self::fileContents($file), $file->getClientOriginalName())
+                ->post($base.'/files', ['folder' => $folder]);
 
-        return self::extractPath($response, 'Gagal mengunggah bukti pembayaran ke server media privat.');
+            return self::extractPath($response, 'Gagal mengunggah bukti pembayaran ke server media privat.');
+        } catch (\Throwable $privateException) {
+            // Server media privat sedang tidak tersedia/misconfigured: pakai server
+            // media publik sebagai cadangan agar unggah bukti tetap berhasil.
+            $publicBase = self::mediaBaseUrl();
+
+            if ($publicBase === null) {
+                throw $privateException;
+            }
+
+            $response = self::mediaHttp()
+                ->attach('file', self::fileContents($file), $file->getClientOriginalName())
+                ->post($publicBase.'/_media/upload', ['folder' => $folder]);
+
+            return self::extractPath($response, 'Gagal mengunggah bukti pembayaran ke server media.');
+        }
     }
 
     /**
@@ -184,10 +200,20 @@ final class MediaStorage
             return self::privateDisk()->exists($path);
         }
 
+        if (self::remoteExists(self::privateFileUrl($base, $path))) {
+            return true;
+        }
+
+        $publicBase = self::mediaBaseUrl();
+
+        return $publicBase !== null
+            && self::remoteExists(self::publicFileUrl($publicBase, $path));
+    }
+
+    private static function remoteExists(string $url): bool
+    {
         try {
-            return self::mediaHttp()
-                ->head(self::privateFileUrl($base, $path))
-                ->successful();
+            return self::mediaHttp()->head($url)->successful();
         } catch (\Throwable) {
             return false;
         }
@@ -208,18 +234,44 @@ final class MediaStorage
             return $disk->response($path);
         }
 
-        $response = self::mediaHttp()
-            ->withOptions(['stream' => true])
-            ->get(self::privateFileUrl($base, $path));
+        $privateResponse = self::tryRemoteGet(self::privateFileUrl($base, $path));
 
-        if ($response->status() === 404) {
+        if ($privateResponse !== null && $privateResponse->successful()) {
+            return self::streamRemoteResponse($privateResponse, $path);
+        }
+
+        $publicBase = self::mediaBaseUrl();
+        $publicResponse = $publicBase !== null
+            ? self::tryRemoteGet(self::publicFileUrl($publicBase, $path))
+            : null;
+
+        if ($publicResponse !== null && $publicResponse->successful()) {
+            return self::streamRemoteResponse($publicResponse, $path);
+        }
+
+        if (
+            ($privateResponse !== null && $privateResponse->status() === 404)
+            || ($publicResponse !== null && $publicResponse->status() === 404)
+        ) {
             abort(404);
         }
 
-        if (! $response->successful()) {
-            abort(502, 'Gagal mengambil berkas dari server media privat.');
-        }
+        abort(502, 'Gagal mengambil berkas dari server media privat.');
+    }
 
+    private static function tryRemoteGet(string $url): ?HttpResponse
+    {
+        try {
+            return self::mediaHttp()
+                ->withOptions(['stream' => true])
+                ->get($url);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private static function streamRemoteResponse(HttpResponse $response, string $path): SymfonyResponse
+    {
         $body = $response->toPsrResponse()->getBody();
 
         $headers = ['Content-Type' => $response->header('Content-Type') ?: 'application/octet-stream'];
@@ -346,6 +398,13 @@ final class MediaStorage
         $encoded = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
 
         return $base.'/files/'.$encoded;
+    }
+
+    private static function publicFileUrl(string $base, string $path): string
+    {
+        $encoded = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
+
+        return rtrim($base, '/').'/storage/'.$encoded;
     }
 
     /**

@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import payment from './payment'
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::index
- * @see app/Http/Controllers/Customer/CheckoutController.php:31
+ * @see app/Http/Controllers/Customer/CheckoutController.php:32
  * @route '/checkout'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::index
- * @see app/Http/Controllers/Customer/CheckoutController.php:31
+ * @see app/Http/Controllers/Customer/CheckoutController.php:32
  * @route '/checkout'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::index
- * @see app/Http/Controllers/Customer/CheckoutController.php:31
+ * @see app/Http/Controllers/Customer/CheckoutController.php:32
  * @route '/checkout'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::index
- * @see app/Http/Controllers/Customer/CheckoutController.php:31
+ * @see app/Http/Controllers/Customer/CheckoutController.php:32
  * @route '/checkout'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Customer\CheckoutController::index
- * @see app/Http/Controllers/Customer/CheckoutController.php:31
+ * @see app/Http/Controllers/Customer/CheckoutController.php:32
  * @route '/checkout'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Customer\CheckoutController::index
- * @see app/Http/Controllers/Customer/CheckoutController.php:31
+ * @see app/Http/Controllers/Customer/CheckoutController.php:32
  * @route '/checkout'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -64,7 +64,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Customer\CheckoutController::index
- * @see app/Http/Controllers/Customer/CheckoutController.php:31
+ * @see app/Http/Controllers/Customer/CheckoutController.php:32
  * @route '/checkout'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -80,7 +80,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::store
- * @see app/Http/Controllers/Customer/CheckoutController.php:81
+ * @see app/Http/Controllers/Customer/CheckoutController.php:82
  * @route '/checkout'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -95,7 +95,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::store
- * @see app/Http/Controllers/Customer/CheckoutController.php:81
+ * @see app/Http/Controllers/Customer/CheckoutController.php:82
  * @route '/checkout'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::store
- * @see app/Http/Controllers/Customer/CheckoutController.php:81
+ * @see app/Http/Controllers/Customer/CheckoutController.php:82
  * @route '/checkout'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -114,7 +114,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Customer\CheckoutController::store
- * @see app/Http/Controllers/Customer/CheckoutController.php:81
+ * @see app/Http/Controllers/Customer/CheckoutController.php:82
  * @route '/checkout'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -124,7 +124,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Customer\CheckoutController::store
- * @see app/Http/Controllers/Customer/CheckoutController.php:81
+ * @see app/Http/Controllers/Customer/CheckoutController.php:82
  * @route '/checkout'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -135,7 +135,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::show
- * @see app/Http/Controllers/Customer/CheckoutController.php:101
+ * @see app/Http/Controllers/Customer/CheckoutController.php:102
  * @route '/checkout/{rental}'
  */
 export const show = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -150,7 +150,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::show
- * @see app/Http/Controllers/Customer/CheckoutController.php:101
+ * @see app/Http/Controllers/Customer/CheckoutController.php:102
  * @route '/checkout/{rental}'
  */
 show.url = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions) => {
@@ -183,7 +183,7 @@ show.url = (args: { rental: string | { rental_code: string } } | [rental: string
 
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::show
- * @see app/Http/Controllers/Customer/CheckoutController.php:101
+ * @see app/Http/Controllers/Customer/CheckoutController.php:102
  * @route '/checkout/{rental}'
  */
 show.get = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -192,7 +192,7 @@ show.get = (args: { rental: string | { rental_code: string } } | [rental: string
 })
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::show
- * @see app/Http/Controllers/Customer/CheckoutController.php:101
+ * @see app/Http/Controllers/Customer/CheckoutController.php:102
  * @route '/checkout/{rental}'
  */
 show.head = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -202,7 +202,7 @@ show.head = (args: { rental: string | { rental_code: string } } | [rental: strin
 
     /**
 * @see \App\Http\Controllers\Customer\CheckoutController::show
- * @see app/Http/Controllers/Customer/CheckoutController.php:101
+ * @see app/Http/Controllers/Customer/CheckoutController.php:102
  * @route '/checkout/{rental}'
  */
     const showForm = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -212,7 +212,7 @@ show.head = (args: { rental: string | { rental_code: string } } | [rental: strin
 
             /**
 * @see \App\Http\Controllers\Customer\CheckoutController::show
- * @see app/Http/Controllers/Customer/CheckoutController.php:101
+ * @see app/Http/Controllers/Customer/CheckoutController.php:102
  * @route '/checkout/{rental}'
  */
         showForm.get = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -221,7 +221,7 @@ show.head = (args: { rental: string | { rental_code: string } } | [rental: strin
         })
             /**
 * @see \App\Http\Controllers\Customer\CheckoutController::show
- * @see app/Http/Controllers/Customer/CheckoutController.php:101
+ * @see app/Http/Controllers/Customer/CheckoutController.php:102
  * @route '/checkout/{rental}'
  */
         showForm.head = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

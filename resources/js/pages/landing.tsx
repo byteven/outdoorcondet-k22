@@ -1,4 +1,4 @@
-import { Deferred, Head, router } from "@inertiajs/react";
+import { Head, router } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
 import {
     CatalogSection,
@@ -19,7 +19,7 @@ import {
 } from "@/hooks/use-rental-dates";
 
 type Props = {
-    catalog?: CatalogData;
+    catalog: CatalogData;
     filters: CatalogFilters;
 };
 
@@ -156,21 +156,12 @@ export default function Landing({ catalog, filters }: Props) {
                                 </p>
                             </div>
 
-                            <Deferred
-                                data="catalog"
-                                fallback={
-                                    <DeferredCatalogFallback
-                                        filters={filters}
-                                    />
-                                }
-                            >
-                                <CatalogSection
-                                    catalog={catalog!}
-                                    filters={filters}
-                                    onFilterChange={handleFilterChange}
-                                    loading={isCatalogLoading}
-                                />
-                            </Deferred>
+                            <CatalogSection
+                                catalog={catalog}
+                                filters={filters}
+                                onFilterChange={handleFilterChange}
+                                loading={isCatalogLoading}
+                            />
                         </div>
                     </section>
                 </main>
@@ -178,31 +169,6 @@ export default function Landing({ catalog, filters }: Props) {
                 <SiteFooter />
             </div>
         </>
-    );
-}
-
-function DeferredCatalogFallback({ filters }: { filters: CatalogFilters }) {
-    return (
-        <CatalogSection
-            catalog={{
-                categories: [],
-                products: null,
-                packages: null,
-                pagination: {
-                    current_page: 1,
-                    last_page: 1,
-                    per_page: 12,
-                    total: 0,
-                    from: null,
-                    to: null,
-                },
-            }}
-            filters={filters}
-            onFilterChange={() => {
-                return;
-            }}
-            loading
-        />
     );
 }
 

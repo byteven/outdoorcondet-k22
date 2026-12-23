@@ -283,7 +283,7 @@ paymentProof.head = (args: { rental: string | { rental_code: string } } | [renta
     paymentProof.form = paymentProofForm
 /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmPayment
- * @see app/Http/Controllers/Admin/RentalController.php:254
+ * @see app/Http/Controllers/Admin/RentalController.php:250
  * @route '/admin/rentals/{rental}/confirm-payment'
  */
 export const confirmPayment = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -298,7 +298,7 @@ confirmPayment.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmPayment
- * @see app/Http/Controllers/Admin/RentalController.php:254
+ * @see app/Http/Controllers/Admin/RentalController.php:250
  * @route '/admin/rentals/{rental}/confirm-payment'
  */
 confirmPayment.url = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions) => {
@@ -331,7 +331,7 @@ confirmPayment.url = (args: { rental: string | { rental_code: string } } | [rent
 
 /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmPayment
- * @see app/Http/Controllers/Admin/RentalController.php:254
+ * @see app/Http/Controllers/Admin/RentalController.php:250
  * @route '/admin/rentals/{rental}/confirm-payment'
  */
 confirmPayment.post = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -341,7 +341,7 @@ confirmPayment.post = (args: { rental: string | { rental_code: string } } | [ren
 
     /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmPayment
- * @see app/Http/Controllers/Admin/RentalController.php:254
+ * @see app/Http/Controllers/Admin/RentalController.php:250
  * @route '/admin/rentals/{rental}/confirm-payment'
  */
     const confirmPaymentForm = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -351,7 +351,7 @@ confirmPayment.post = (args: { rental: string | { rental_code: string } } | [ren
 
             /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmPayment
- * @see app/Http/Controllers/Admin/RentalController.php:254
+ * @see app/Http/Controllers/Admin/RentalController.php:250
  * @route '/admin/rentals/{rental}/confirm-payment'
  */
         confirmPaymentForm.post = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -362,7 +362,7 @@ confirmPayment.post = (args: { rental: string | { rental_code: string } } | [ren
     confirmPayment.form = confirmPaymentForm
 /**
 * @see \App\Http\Controllers\Admin\RentalController::rejectPayment
- * @see app/Http/Controllers/Admin/RentalController.php:273
+ * @see app/Http/Controllers/Admin/RentalController.php:269
  * @route '/admin/rentals/{rental}/reject-payment'
  */
 export const rejectPayment = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -377,7 +377,7 @@ rejectPayment.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\RentalController::rejectPayment
- * @see app/Http/Controllers/Admin/RentalController.php:273
+ * @see app/Http/Controllers/Admin/RentalController.php:269
  * @route '/admin/rentals/{rental}/reject-payment'
  */
 rejectPayment.url = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions) => {
@@ -410,7 +410,7 @@ rejectPayment.url = (args: { rental: string | { rental_code: string } } | [renta
 
 /**
 * @see \App\Http\Controllers\Admin\RentalController::rejectPayment
- * @see app/Http/Controllers/Admin/RentalController.php:273
+ * @see app/Http/Controllers/Admin/RentalController.php:269
  * @route '/admin/rentals/{rental}/reject-payment'
  */
 rejectPayment.post = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -420,7 +420,7 @@ rejectPayment.post = (args: { rental: string | { rental_code: string } } | [rent
 
     /**
 * @see \App\Http\Controllers\Admin\RentalController::rejectPayment
- * @see app/Http/Controllers/Admin/RentalController.php:273
+ * @see app/Http/Controllers/Admin/RentalController.php:269
  * @route '/admin/rentals/{rental}/reject-payment'
  */
     const rejectPaymentForm = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -430,7 +430,7 @@ rejectPayment.post = (args: { rental: string | { rental_code: string } } | [rent
 
             /**
 * @see \App\Http\Controllers\Admin\RentalController::rejectPayment
- * @see app/Http/Controllers/Admin/RentalController.php:273
+ * @see app/Http/Controllers/Admin/RentalController.php:269
  * @route '/admin/rentals/{rental}/reject-payment'
  */
         rejectPaymentForm.post = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -441,7 +441,7 @@ rejectPayment.post = (args: { rental: string | { rental_code: string } } | [rent
     rejectPayment.form = rejectPaymentForm
 /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmReturn
- * @see app/Http/Controllers/Admin/RentalController.php:297
+ * @see app/Http/Controllers/Admin/RentalController.php:293
  * @route '/admin/rentals/{rental}/confirm-return'
  */
 export const confirmReturn = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -456,7 +456,7 @@ confirmReturn.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmReturn
- * @see app/Http/Controllers/Admin/RentalController.php:297
+ * @see app/Http/Controllers/Admin/RentalController.php:293
  * @route '/admin/rentals/{rental}/confirm-return'
  */
 confirmReturn.url = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions) => {
@@ -489,7 +489,7 @@ confirmReturn.url = (args: { rental: string | { rental_code: string } } | [renta
 
 /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmReturn
- * @see app/Http/Controllers/Admin/RentalController.php:297
+ * @see app/Http/Controllers/Admin/RentalController.php:293
  * @route '/admin/rentals/{rental}/confirm-return'
  */
 confirmReturn.post = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -499,7 +499,7 @@ confirmReturn.post = (args: { rental: string | { rental_code: string } } | [rent
 
     /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmReturn
- * @see app/Http/Controllers/Admin/RentalController.php:297
+ * @see app/Http/Controllers/Admin/RentalController.php:293
  * @route '/admin/rentals/{rental}/confirm-return'
  */
     const confirmReturnForm = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -509,7 +509,7 @@ confirmReturn.post = (args: { rental: string | { rental_code: string } } | [rent
 
             /**
 * @see \App\Http\Controllers\Admin\RentalController::confirmReturn
- * @see app/Http/Controllers/Admin/RentalController.php:297
+ * @see app/Http/Controllers/Admin/RentalController.php:293
  * @route '/admin/rentals/{rental}/confirm-return'
  */
         confirmReturnForm.post = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -520,7 +520,7 @@ confirmReturn.post = (args: { rental: string | { rental_code: string } } | [rent
     confirmReturn.form = confirmReturnForm
 /**
 * @see \App\Http\Controllers\Admin\RentalController::cancel
- * @see app/Http/Controllers/Admin/RentalController.php:328
+ * @see app/Http/Controllers/Admin/RentalController.php:324
  * @route '/admin/rentals/{rental}/cancel'
  */
 export const cancel = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -535,7 +535,7 @@ cancel.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\RentalController::cancel
- * @see app/Http/Controllers/Admin/RentalController.php:328
+ * @see app/Http/Controllers/Admin/RentalController.php:324
  * @route '/admin/rentals/{rental}/cancel'
  */
 cancel.url = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions) => {
@@ -568,7 +568,7 @@ cancel.url = (args: { rental: string | { rental_code: string } } | [rental: stri
 
 /**
 * @see \App\Http\Controllers\Admin\RentalController::cancel
- * @see app/Http/Controllers/Admin/RentalController.php:328
+ * @see app/Http/Controllers/Admin/RentalController.php:324
  * @route '/admin/rentals/{rental}/cancel'
  */
 cancel.post = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -578,7 +578,7 @@ cancel.post = (args: { rental: string | { rental_code: string } } | [rental: str
 
     /**
 * @see \App\Http\Controllers\Admin\RentalController::cancel
- * @see app/Http/Controllers/Admin/RentalController.php:328
+ * @see app/Http/Controllers/Admin/RentalController.php:324
  * @route '/admin/rentals/{rental}/cancel'
  */
     const cancelForm = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -588,7 +588,7 @@ cancel.post = (args: { rental: string | { rental_code: string } } | [rental: str
 
             /**
 * @see \App\Http\Controllers\Admin\RentalController::cancel
- * @see app/Http/Controllers/Admin/RentalController.php:328
+ * @see app/Http/Controllers/Admin/RentalController.php:324
  * @route '/admin/rentals/{rental}/cancel'
  */
         cancelForm.post = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

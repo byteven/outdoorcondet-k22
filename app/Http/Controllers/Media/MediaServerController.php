@@ -23,6 +23,7 @@ class MediaServerController extends Controller
     private const PUBLIC_FOLDERS = [
         'products',
         'packages',
+        'rental-payments',
         'seed/products',
         'seed/packages',
     ];

@@ -64,8 +64,18 @@ class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        return [
+        // Hindari query berulang bila middleware/props dipanggil lebih dari
+        // sekali dalam request yang sama.
+        if ($request->attributes->has('shared_cart')) {
+            return $request->attributes->get('shared_cart');
+        }
+
+        $cart = [
             'count' => CartItem::query()->where('user_id', $user->id)->count(),
         ];
+
+        $request->attributes->set('shared_cart', $cart);
+
+        return $cart;
     }
 }

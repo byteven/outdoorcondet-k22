@@ -13,6 +13,14 @@ function fakeJpeg(string $name = 'foto.jpg'): UploadedFile
     );
 }
 
+beforeEach(function () {
+    config([
+        'filesystems.media.base_url' => null,
+        'filesystems.media.private_base_url' => null,
+        'filesystems.media.token' => null,
+    ]);
+});
+
 test('local public disk uses the /storage prefix', function () {
     config([
         'filesystems.public_disk' => 'public',
@@ -89,6 +97,44 @@ test('storePrivate and privateResponse use the private media server', function (
     $content = ob_get_clean();
 
     expect($content)->toBe('fake-image');
+});
+
+test('private media falls back to public media server when private server is unavailable', function () {
+    config([
+        'filesystems.media.base_url' => 'https://media.example.test',
+        'filesystems.media.private_base_url' => 'https://private.example.test',
+        'filesystems.media.token' => 'secret-token',
+    ]);
+
+    Http::fake(function ($request) {
+        if ($request->method() === 'POST') {
+            if (str_starts_with($request->url(), 'https://private.example.test/')) {
+                return Http::response(['message' => 'Not Found'], 404);
+            }
+
+            return Http::response(['path' => 'rental-payments/proof.jpg'], 201);
+        }
+
+        if (str_starts_with($request->url(), 'https://private.example.test/')) {
+            return Http::response('', 404);
+        }
+
+        return Http::response('fallback-image', 200, ['Content-Type' => 'image/jpeg']);
+    });
+
+    $path = MediaStorage::storePrivate(fakeJpeg('proof.jpg'), 'rental-payments');
+
+    expect($path)->toBe('rental-payments/proof.jpg')
+        ->and(MediaStorage::privateExists($path))->toBeTrue();
+
+    $response = MediaStorage::privateResponse($path);
+
+    ob_start();
+    $response->sendContent();
+    $content = ob_get_clean();
+
+    expect($response->headers->get('Content-Type'))->toBe('image/jpeg')
+        ->and($content)->toBe('fallback-image');
 });
 
 test('storePublic falls back to local disk when media base url is empty', function () {

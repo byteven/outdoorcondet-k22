@@ -13,7 +13,15 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => (static function (): string {
+        $name = env('APP_NAME', 'OutdoorCondet');
+
+        if (! is_string($name) || trim($name) === '' || str_contains($name, '${')) {
+            return 'OutdoorCondet';
+        }
+
+        return trim($name);
+    })(),
 
     /*
     |--------------------------------------------------------------------------

@@ -11,6 +11,7 @@ use App\Services\CheckoutService;
 use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -124,7 +125,15 @@ class CheckoutController extends Controller
             'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ]);
 
-        $path = MediaStorage::storePrivate($validated['proof'], 'rental-payments');
+        try {
+            $path = MediaStorage::storePrivate($validated['proof'], 'rental-payments');
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            throw ValidationException::withMessages([
+                'proof' => 'Gagal mengunggah bukti pembayaran. Silakan coba lagi beberapa saat lagi.',
+            ]);
+        }
 
         $this->checkoutService->recordPayment($rental, $path);
 

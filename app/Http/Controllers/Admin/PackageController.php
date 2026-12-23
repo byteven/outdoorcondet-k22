@@ -229,7 +229,7 @@ class PackageController extends Controller
         $file = $request->file('image');
 
         return $file instanceof UploadedFile
-            ? MediaStorage::ensureStoredPath($file->store('packages', MediaStorage::publicDiskName()))
+            ? MediaStorage::storePublic($file, 'packages')
             : null;
     }
 
@@ -239,7 +239,7 @@ class PackageController extends Controller
     private function deleteImage(?string $imagePath): void
     {
         if ($imagePath) {
-            MediaStorage::publicDisk()->delete($imagePath);
+            MediaStorage::deletePublic($imagePath);
         }
     }
 }

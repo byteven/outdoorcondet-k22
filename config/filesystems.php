@@ -15,17 +15,17 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
-    'public_disk' => env('APP_ENV') === 'testing'
-        ? (env('PUBLIC_FILESYSTEM_DISK') ?: 'public')
-        : (env('PUBLIC_FILESYSTEM_DISK')
-            ?: (env('FILESYSTEM_DISK') === 's3' || (env('VERCEL') && env('AWS_BUCKET') && env('AWS_ACCESS_KEY_ID')) ? 's3' : 'public')),
+    'public_disk' => env('PUBLIC_FILESYSTEM_DISK') ?: 'public',
 
-    // shortcut: on Vercel payment proofs share the public media bucket; split into a
-    // separate private bucket (PRIVATE_FILESYSTEM_DISK) if proofs must stay non-public.
-    'private_disk' => env('APP_ENV') === 'testing'
-        ? (env('PRIVATE_FILESYSTEM_DISK') ?: 'local')
-        : (env('PRIVATE_FILESYSTEM_DISK')
-            ?: (env('FILESYSTEM_DISK') === 's3' || (env('VERCEL') && env('AWS_BUCKET') && env('AWS_ACCESS_KEY_ID')) ? 's3' : 'local')),
+    'private_disk' => env('PRIVATE_FILESYSTEM_DISK') ?: 'local',
+
+    // Server media eksternal (PRoot) untuk unggah/baca gambar publik dan
+    // bukti pembayaran privat. Bila kosong, helper jatuh ke disk lokal.
+    'media' => [
+        'base_url' => env('MEDIA_BASE_URL'),
+        'private_base_url' => env('PRIVATE_MEDIA_BASE_URL'),
+        'token' => env('MEDIA_SERVICE_TOKEN'),
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -53,7 +53,7 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
+            'url' => (env('MEDIA_BASE_URL') ? rtrim((string) env('MEDIA_BASE_URL'), '/').'/storage' : rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

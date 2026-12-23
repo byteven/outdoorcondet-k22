@@ -80,7 +80,7 @@ store.post = (args: { rental: string | { rental_code: string } } | [rental: stri
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::proof
- * @see app/Http/Controllers/Customer/CheckoutController.php:143
+ * @see app/Http/Controllers/Customer/CheckoutController.php:145
  * @route '/checkout/{rental}/payment-proof'
  */
 export const proof = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -95,7 +95,7 @@ proof.definition = {
 
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::proof
- * @see app/Http/Controllers/Customer/CheckoutController.php:143
+ * @see app/Http/Controllers/Customer/CheckoutController.php:145
  * @route '/checkout/{rental}/payment-proof'
  */
 proof.url = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions) => {
@@ -128,7 +128,7 @@ proof.url = (args: { rental: string | { rental_code: string } } | [rental: strin
 
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::proof
- * @see app/Http/Controllers/Customer/CheckoutController.php:143
+ * @see app/Http/Controllers/Customer/CheckoutController.php:145
  * @route '/checkout/{rental}/payment-proof'
  */
 proof.get = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -137,7 +137,7 @@ proof.get = (args: { rental: string | { rental_code: string } } | [rental: strin
 })
 /**
 * @see \App\Http\Controllers\Customer\CheckoutController::proof
- * @see app/Http/Controllers/Customer/CheckoutController.php:143
+ * @see app/Http/Controllers/Customer/CheckoutController.php:145
  * @route '/checkout/{rental}/payment-proof'
  */
 proof.head = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -147,7 +147,7 @@ proof.head = (args: { rental: string | { rental_code: string } } | [rental: stri
 
     /**
 * @see \App\Http\Controllers\Customer\CheckoutController::proof
- * @see app/Http/Controllers/Customer/CheckoutController.php:143
+ * @see app/Http/Controllers/Customer/CheckoutController.php:145
  * @route '/checkout/{rental}/payment-proof'
  */
     const proofForm = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ proof.head = (args: { rental: string | { rental_code: string } } | [rental: stri
 
             /**
 * @see \App\Http\Controllers\Customer\CheckoutController::proof
- * @see app/Http/Controllers/Customer/CheckoutController.php:143
+ * @see app/Http/Controllers/Customer/CheckoutController.php:145
  * @route '/checkout/{rental}/payment-proof'
  */
         proofForm.get = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -166,7 +166,7 @@ proof.head = (args: { rental: string | { rental_code: string } } | [rental: stri
         })
             /**
 * @see \App\Http\Controllers\Customer\CheckoutController::proof
- * @see app/Http/Controllers/Customer/CheckoutController.php:143
+ * @see app/Http/Controllers/Customer/CheckoutController.php:145
  * @route '/checkout/{rental}/payment-proof'
  */
         proofForm.head = (args: { rental: string | { rental_code: string } } | [rental: string | { rental_code: string } ] | string | { rental_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::index
- * @see app/Http/Controllers/Admin/MaintenanceController.php:19
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:20
  * @route '/admin/maintenances'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::index
- * @see app/Http/Controllers/Admin/MaintenanceController.php:19
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:20
  * @route '/admin/maintenances'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::index
- * @see app/Http/Controllers/Admin/MaintenanceController.php:19
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:20
  * @route '/admin/maintenances'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::index
- * @see app/Http/Controllers/Admin/MaintenanceController.php:19
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:20
  * @route '/admin/maintenances'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::index
- * @see app/Http/Controllers/Admin/MaintenanceController.php:19
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:20
  * @route '/admin/maintenances'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::index
- * @see app/Http/Controllers/Admin/MaintenanceController.php:19
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:20
  * @route '/admin/maintenances'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::index
- * @see app/Http/Controllers/Admin/MaintenanceController.php:19
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:20
  * @route '/admin/maintenances'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::store
- * @see app/Http/Controllers/Admin/MaintenanceController.php:165
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:166
  * @route '/admin/maintenances'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::store
- * @see app/Http/Controllers/Admin/MaintenanceController.php:165
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:166
  * @route '/admin/maintenances'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::store
- * @see app/Http/Controllers/Admin/MaintenanceController.php:165
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:166
  * @route '/admin/maintenances'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::store
- * @see app/Http/Controllers/Admin/MaintenanceController.php:165
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:166
  * @route '/admin/maintenances'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::store
- * @see app/Http/Controllers/Admin/MaintenanceController.php:165
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:166
  * @route '/admin/maintenances'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::markReady
- * @see app/Http/Controllers/Admin/MaintenanceController.php:145
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:146
  * @route '/admin/maintenances/{maintenance}/mark-ready'
  */
 export const markReady = (args: { maintenance: number | { id: number } } | [maintenance: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -149,7 +149,7 @@ markReady.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::markReady
- * @see app/Http/Controllers/Admin/MaintenanceController.php:145
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:146
  * @route '/admin/maintenances/{maintenance}/mark-ready'
  */
 markReady.url = (args: { maintenance: number | { id: number } } | [maintenance: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ markReady.url = (args: { maintenance: number | { id: number } } | [maintenance: 
 
 /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::markReady
- * @see app/Http/Controllers/Admin/MaintenanceController.php:145
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:146
  * @route '/admin/maintenances/{maintenance}/mark-ready'
  */
 markReady.post = (args: { maintenance: number | { id: number } } | [maintenance: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -192,7 +192,7 @@ markReady.post = (args: { maintenance: number | { id: number } } | [maintenance:
 
     /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::markReady
- * @see app/Http/Controllers/Admin/MaintenanceController.php:145
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:146
  * @route '/admin/maintenances/{maintenance}/mark-ready'
  */
     const markReadyForm = (args: { maintenance: number | { id: number } } | [maintenance: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -202,7 +202,7 @@ markReady.post = (args: { maintenance: number | { id: number } } | [maintenance:
 
             /**
 * @see \App\Http\Controllers\Admin\MaintenanceController::markReady
- * @see app/Http/Controllers/Admin/MaintenanceController.php:145
+ * @see app/Http/Controllers/Admin/MaintenanceController.php:146
  * @route '/admin/maintenances/{maintenance}/mark-ready'
  */
         markReadyForm.post = (args: { maintenance: number | { id: number } } | [maintenance: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

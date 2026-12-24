@@ -84,7 +84,9 @@ List the registered processes with `php artisan dev:list`.
 ### Deploy ke server dengan PM2
 
 Untuk menjalankan aplikasi di server memakai PM2 (web + scheduler), lihat
-[`docs/DEPLOY_PM2.md`](docs/DEPLOY_PM2.md).
+[`docs/DEPLOY_PM2.md`](docs/DEPLOY_PM2.md). Akses publik dapat memakai domain
+Vercel `https://outdoorcondet.vercel.app` yang di-proxy ke Tailscale Funnel
+(lihat bagian "Akses publik via Vercel" di dokumen tersebut).
 
 Ringkasnya:
 

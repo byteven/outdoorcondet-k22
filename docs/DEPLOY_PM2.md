@@ -245,7 +245,81 @@ pm2 reload ecosystem.config.cjs --update-env
 
 ---
 
-## 8. Troubleshooting 500
+## 8. Akses publik via Vercel (reverse proxy)
+
+Project ini sudah terhubung ke Vercel dengan domain
+`https://outdoorcondet.vercel.app`. Konfigurasi `vercel.json` sekarang
+menjadikan Vercel sebagai **reverse proxy** ke Tailscale Funnel
+(`https://localhost-0.tail7f21bf.ts.net:10000`), bukan lagi menjalankan
+Laravel serverless.
+
+Konsekuensinya:
+
+- Laravel, database, session, upload, dan media sepenuhnya berjalan di server
+  PM2/Tailscale.
+- Vercel hanya meneruskan request/response; build frontend tetap di server
+  (`npm run build`), sehingga `public/build` harus selalu update di server.
+- Tailscale Funnel harus selalu aktif. Kalau server/Funnel mati, domain Vercel
+  akan mengembalikan 502.
+
+### `.env` server untuk mode Vercel
+
+```env
+APP_URL=https://outdoorcondet.vercel.app
+
+SESSION_DRIVER=file
+SESSION_DOMAIN=null
+SESSION_SECURE_COOKIE=true
+
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+
+# Media lokal relatif (/storage/...) agar ikut melewati proxy Vercel
+# MEDIA_BASE_URL=
+# PRIVATE_MEDIA_BASE_URL=
+```
+
+Setelah mengubah `.env`:
+
+```bash
+php artisan config:clear
+php artisan config:cache
+pm2 restart ecosystem.config.cjs --update-env
+```
+
+`AppServiceProvider` memaksa root URL mengikuti `APP_URL` saat request HTTP,
+sehingga redirect login dan URL absolut tetap memakai domain Vercel walaupun
+request dari Vercel membawa host Funnel.
+
+### Catatan Vercel
+
+- Pastikan di Project Settings Vercel, **Framework Preset** tidak memaksa build
+  lama. Pengaturan `framework`, `installCommand`, `buildCommand`, dan
+  `outputDirectory` di `vercel.json` sudah mengarahkan Vercel ke mode proxy
+  tanpa build.
+- Environment variable Laravel lama di dashboard Vercel (DB, `APP_KEY`, dll.)
+  tidak dipakai lagi oleh runtime proxy dan boleh dibersihkan setelah stabil.
+- File `api/index.php` sengaja dibiarkan dulu sebagai cadangan rollback; bisa
+  dihapus setelah mode proxy terverifikasi.
+- Upload besar bisa terkena batas ukuran request proxy Vercel (sekitar 4,5 MB),
+  sedangkan validasi aplikasi mengizinkan sampai 10 MB. Uji upload gambar/bukti
+  pembayaran; jika gagal untuk file besar, turunkan batas validasi atau upload
+  langsung ke server.
+
+### Checklist verifikasi
+
+```bash
+curl -I https://outdoorcondet.vercel.app/
+curl -I https://outdoorcondet.vercel.app/login
+curl -I https://outdoorcondet.vercel.app/build/manifest.json
+```
+
+Lalu di browser: buka beranda, login, refresh halaman admin, logout, dan pastikan
+tidak ada redirect ke host `localhost-0.tail7f21bf.ts.net`.
+
+---
+
+## 9. Troubleshooting 500
 
 Lihat error asli dulu:
 
@@ -285,9 +359,28 @@ Penyebab umum:
 6. **Permission**
    `storage/` dan `bootstrap/cache/` harus bisa ditulis user yang menjalankan PM2.
 
+7. **`PDO::connect(): This stream does not support SSL/crypto`**
+   Error ini muncul saat koneksi MySQL mencoba SSL karena `MYSQL_ATTR_SSL_CA`
+   masih ter-set (misalnya sisa konfigurasi Aiven/remote DB di `.env` atau
+   `bootstrap/cache/config.php` yang lama). Untuk MySQL lokal, hapus/comment
+   variabel tersebut di `.env`, lalu:
+   ```bash
+   php artisan config:clear
+   php artisan config:cache
+   ```
+   Kalau error muncul di stack `DatabaseSessionHandler`, artinya
+   `SESSION_DRIVER=database` ikut memicu query DB di setiap request. Set
+   `SESSION_DRIVER=file` dan `CACHE_STORE=file` bila belum ingin bergantung
+   pada database untuk session/cache.
+
+   Pastikan juga tidak ada environment variable lama yang diekspor di shell/PM2:
+   ```bash
+   env | grep -E 'MYSQL_ATTR_SSL_CA|DB_|SESSION_|CACHE_'
+   ```
+
 ---
 
-## 9. Mengaktifkan Queue (opsional)
+## 10. Mengaktifkan Queue (opsional)
 
 Saat ini tidak diperlukan. Jika nanti ada job antrean (misalnya email/thumbnail):
 

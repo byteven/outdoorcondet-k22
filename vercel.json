@@ -6,8 +6,8 @@
     "outputDirectory": "vercel-proxy-output",
     "rewrites": [
         {
-            "source": "/:path*",
-            "destination": "https://localhost-0.tail7f21bf.ts.net:10000/:path*"
+            "source": "/(.*)",
+            "destination": "https://localhost-0.tail7f21bf.ts.net:10000/$1"
         }
     ]
 }

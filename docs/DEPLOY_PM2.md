@@ -297,10 +297,16 @@ request dari Vercel membawa host Funnel.
   lama. Pengaturan `framework`, `installCommand`, `buildCommand`, dan
   `outputDirectory` di `vercel.json` sudah mengarahkan Vercel ke mode proxy
   tanpa build.
-- Environment variable Laravel lama di dashboard Vercel (DB, `APP_KEY`, dll.)
-  tidak dipakai lagi oleh runtime proxy dan boleh dibersihkan setelah stabil.
-- File `api/index.php` sengaja dibiarkan dulu sebagai cadangan rollback; bisa
-  dihapus setelah mode proxy terverifikasi.
+- Semua environment variable Laravel lama di dashboard Vercel (mis. `APP_KEY`,
+  `APP_ENV`, `APP_DEBUG`, `APP_URL`, `DB_*`, `SESSION_*`, `CACHE_*`,
+  `QUEUE_*`, `MAIL_*`, `FILESYSTEM_*`, `MEDIA_*`) bisa dihapus. Runtime proxy
+  tidak menjalankan kode Laravel dan tidak butuh build frontend. Jangan hapus
+  variabel sistem bawaan Vercel (`VERCEL_*`); yang dihapus cukup variabel
+  custom milik project. Setelah menghapus env, redeploy tidak wajib untuk
+  membuat proxy tetap jalan, tapi aman dilakukan agar konfigurasi bersih.
+- `api/index.php` dan folder `api/` sudah dihapus karena bukan lagi entrypoint
+  serverless. Kalau perlu rollback ke mode serverless lama, kembalikan lewat
+  `git revert` commit penghapusan ini lalu kembalikan `vercel.json` lama.
 - Upload besar bisa terkena batas ukuran request proxy Vercel (sekitar 4,5 MB),
   sedangkan validasi aplikasi mengizinkan sampai 10 MB. Uji upload gambar/bukti
   pembayaran; jika gagal untuk file besar, turunkan batas validasi atau upload

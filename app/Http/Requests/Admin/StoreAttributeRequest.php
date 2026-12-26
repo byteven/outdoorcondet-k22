@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreAttributeRequest extends FormRequest
 {
@@ -22,7 +23,12 @@ class StoreAttributeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:50', 'unique:attributes,name'],
+            'name' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('attributes', 'name')->whereNull('deleted_at'),
+            ],
             'description' => ['nullable', 'string', 'max:500'],
         ];
     }

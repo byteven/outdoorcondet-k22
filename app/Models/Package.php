@@ -33,6 +33,13 @@ class Package extends Model
     use HasFactory, SoftDeletes;
 
     /**
+     * Kolom generated khusus index unique data aktif.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['active_slug'];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

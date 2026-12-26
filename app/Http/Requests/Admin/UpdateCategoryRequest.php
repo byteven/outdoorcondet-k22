@@ -48,7 +48,9 @@ class UpdateCategoryRequest extends FormRequest
                 'required',
                 'string',
                 'max:120',
-                Rule::unique('categories', 'slug')->ignore($categoryId),
+                Rule::unique('categories', 'slug')
+                    ->ignore($categoryId)
+                    ->whereNull('deleted_at'),
             ],
             'description' => ['nullable', 'string', 'max:1000'],
         ];

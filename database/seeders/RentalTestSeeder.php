@@ -51,9 +51,9 @@ class RentalTestSeeder extends Seeder
         // Copy payment proof dari public seed ke private storage untuk testing
         $sourceProofPath = storage_path('app/public/seed/products/payment-proof.webp');
         $targetProofPath = 'rental-payments/seed-payment-proof.webp';
-        
+
         if (File::isFile($sourceProofPath)) {
-            MediaStorage::privateDisk()->put($targetProofPath, File::get($sourceProofPath));
+            MediaStorage::putPrivate($targetProofPath, File::get($sourceProofPath));
         }
 
         // Hapus rental test yang lama

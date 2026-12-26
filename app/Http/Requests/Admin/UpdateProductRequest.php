@@ -60,7 +60,9 @@ class UpdateProductRequest extends FormRequest
                 'required',
                 'string',
                 'max:120',
-                Rule::unique('products', 'slug')->ignore($productId),
+                Rule::unique('products', 'slug')
+                    ->ignore($productId)
+                    ->whereNull('deleted_at'),
             ],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['nullable', 'boolean'],

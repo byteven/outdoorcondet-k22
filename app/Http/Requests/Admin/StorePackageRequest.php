@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StorePackageRequest extends FormRequest
@@ -41,7 +42,12 @@ class StorePackageRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
-            'slug' => ['required', 'string', 'max:120', 'unique:packages,slug'],
+            'slug' => [
+                'required',
+                'string',
+                'max:120',
+                Rule::unique('packages', 'slug')->whereNull('deleted_at'),
+            ],
             'description' => ['nullable', 'string', 'max:1000'],
             'daily_price' => ['required', 'numeric', 'gt:0', 'max:100000000'],
             'deposit_per_package' => ['nullable', 'numeric', 'min:0', 'max:100000000'],

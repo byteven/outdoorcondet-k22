@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\CatalogDetailController::show
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
 export const show = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\CatalogDetailController::show
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
 show.url = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -44,7 +44,7 @@ show.url = (args: { packageSlug: string | number } | [packageSlug: string | numb
 
 /**
 * @see \App\Http\Controllers\CatalogDetailController::show
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
 show.get = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ show.get = (args: { packageSlug: string | number } | [packageSlug: string | numb
 })
 /**
 * @see \App\Http\Controllers\CatalogDetailController::show
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
 show.head = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ show.head = (args: { packageSlug: string | number } | [packageSlug: string | num
 
     /**
 * @see \App\Http\Controllers\CatalogDetailController::show
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
     const showForm = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ show.head = (args: { packageSlug: string | number } | [packageSlug: string | num
 
             /**
 * @see \App\Http\Controllers\CatalogDetailController::show
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
         showForm.get = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ show.head = (args: { packageSlug: string | number } | [packageSlug: string | num
         })
             /**
 * @see \App\Http\Controllers\CatalogDetailController::show
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
         showForm.head = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

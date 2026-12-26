@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class StoreCategoryRequest extends FormRequest
 {
@@ -38,7 +39,12 @@ class StoreCategoryRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
-            'slug' => ['required', 'string', 'max:120', 'unique:categories,slug'],
+            'slug' => [
+                'required',
+                'string',
+                'max:120',
+                Rule::unique('categories', 'slug')->whereNull('deleted_at'),
+            ],
             'description' => ['nullable', 'string', 'max:1000'],
         ];
     }

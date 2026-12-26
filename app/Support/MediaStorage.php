@@ -3,8 +3,13 @@
 namespace App\Support;
 
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response as HttpResponse;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 final class MediaStorage
 {
@@ -45,6 +50,41 @@ final class MediaStorage
     }
 
     /**
+     * Origin server media publik (PRoot) tanpa akhiran slash, atau null bila lokal.
+     */
+    public static function mediaBaseUrl(): ?string
+    {
+        $url = config('filesystems.media.base_url');
+
+        if (! is_string($url) || trim($url) === '') {
+            return null;
+        }
+
+        return rtrim(trim($url), '/');
+    }
+
+    /**
+     * Origin server media privat (PRoot) tanpa akhiran slash, atau null bila lokal.
+     */
+    public static function privateMediaBaseUrl(): ?string
+    {
+        $url = config('filesystems.media.private_base_url');
+
+        if (! is_string($url) || trim($url) === '') {
+            return null;
+        }
+
+        return rtrim(trim($url), '/');
+    }
+
+    public static function mediaToken(): string
+    {
+        $token = config('filesystems.media.token');
+
+        return is_string($token) ? $token : '';
+    }
+
+    /**
      * Ensure a file store operation returned a valid relative path.
      */
     public static function ensureStoredPath(string|false $path): string
@@ -57,10 +97,213 @@ final class MediaStorage
     }
 
     /**
+     * Simpan gambar publik ke server media (PRoot) atau disk lokal bila tidak dikonfigurasi.
+     */
+    public static function storePublic(UploadedFile $file, string $folder): string
+    {
+        $base = self::mediaBaseUrl();
+
+        if ($base === null) {
+            return self::ensureStoredPath($file->store($folder, self::publicDiskName()));
+        }
+
+        $response = self::mediaHttp()
+            ->attach('file', self::fileContents($file), $file->getClientOriginalName())
+            ->post($base.'/_media/upload', ['folder' => $folder]);
+
+        return self::extractPath($response, 'Gagal mengunggah gambar ke server media.');
+    }
+
+    /**
+     * Hapus gambar publik dari server media (PRoot) atau disk lokal.
+     */
+    public static function deletePublic(string $path): void
+    {
+        $base = self::mediaBaseUrl();
+
+        if ($base === null) {
+            self::publicDisk()->delete($path);
+
+            return;
+        }
+
+        try {
+            $response = self::mediaHttp()->post($base.'/_media/delete', ['path' => $path]);
+
+            if (! $response->successful() && $response->status() !== 404) {
+                report(new RuntimeException('Gagal menghapus gambar di server media (HTTP '.$response->status().').'));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
+     * Simpan bukti pembayaran privat ke server media (PRoot) atau disk lokal.
+     */
+    public static function storePrivate(UploadedFile $file, string $folder): string
+    {
+        $base = self::privateMediaBaseUrl();
+
+        if ($base === null) {
+            return self::ensureStoredPath($file->store($folder, self::privateDiskName()));
+        }
+
+        try {
+            $response = self::mediaHttp()
+                ->attach('file', self::fileContents($file), $file->getClientOriginalName())
+                ->post($base.'/files', ['folder' => $folder]);
+
+            return self::extractPath($response, 'Gagal mengunggah bukti pembayaran ke server media privat.');
+        } catch (\Throwable $privateException) {
+            // Server media privat sedang tidak tersedia/misconfigured: pakai server
+            // media publik sebagai cadangan agar unggah bukti tetap berhasil.
+            $publicBase = self::mediaBaseUrl();
+
+            if ($publicBase === null) {
+                throw $privateException;
+            }
+
+            $response = self::mediaHttp()
+                ->attach('file', self::fileContents($file), $file->getClientOriginalName())
+                ->post($publicBase.'/_media/upload', ['folder' => $folder]);
+
+            return self::extractPath($response, 'Gagal mengunggah bukti pembayaran ke server media.');
+        }
+    }
+
+    /**
+     * Simpan konten privat pada path relatif tertentu (dipakai seeder).
+     */
+    public static function putPrivate(string $path, string $contents): void
+    {
+        $base = self::privateMediaBaseUrl();
+
+        if ($base === null) {
+            self::privateDisk()->put($path, $contents);
+
+            return;
+        }
+
+        $response = self::mediaHttp()
+            ->attach('file', $contents, basename($path))
+            ->post($base.'/files', ['path' => $path]);
+
+        self::extractPath($response, 'Gagal menyimpan berkas privat ke server media.');
+    }
+
+    public static function privateExists(string $path): bool
+    {
+        $base = self::privateMediaBaseUrl();
+
+        if ($base === null) {
+            return self::privateDisk()->exists($path);
+        }
+
+        if (self::remoteExists(self::privateFileUrl($base, $path))) {
+            return true;
+        }
+
+        $publicBase = self::mediaBaseUrl();
+
+        return $publicBase !== null
+            && self::remoteExists(self::publicFileUrl($publicBase, $path));
+    }
+
+    private static function remoteExists(string $url): bool
+    {
+        try {
+            return self::mediaHttp()->head($url)->successful();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Ambil bukti pembayaran privat dari server media (PRoot) dan stream ke browser.
+     */
+    public static function privateResponse(string $path): SymfonyResponse
+    {
+        $base = self::privateMediaBaseUrl();
+
+        if ($base === null) {
+            $disk = self::privateDisk();
+
+            abort_unless($disk->exists($path), 404);
+
+            return $disk->response($path);
+        }
+
+        $privateResponse = self::tryRemoteGet(self::privateFileUrl($base, $path));
+
+        if ($privateResponse !== null && $privateResponse->successful()) {
+            return self::streamRemoteResponse($privateResponse, $path);
+        }
+
+        $publicBase = self::mediaBaseUrl();
+        $publicResponse = $publicBase !== null
+            ? self::tryRemoteGet(self::publicFileUrl($publicBase, $path))
+            : null;
+
+        if ($publicResponse !== null && $publicResponse->successful()) {
+            return self::streamRemoteResponse($publicResponse, $path);
+        }
+
+        if (
+            ($privateResponse !== null && $privateResponse->status() === 404)
+            || ($publicResponse !== null && $publicResponse->status() === 404)
+        ) {
+            abort(404);
+        }
+
+        abort(502, 'Gagal mengambil berkas dari server media privat.');
+    }
+
+    private static function tryRemoteGet(string $url): ?HttpResponse
+    {
+        try {
+            return self::mediaHttp()
+                ->withOptions(['stream' => true])
+                ->get($url);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private static function streamRemoteResponse(HttpResponse $response, string $path): SymfonyResponse
+    {
+        $body = $response->toPsrResponse()->getBody();
+
+        $headers = ['Content-Type' => $response->header('Content-Type') ?: 'application/octet-stream'];
+        foreach (['Content-Length', 'Content-Disposition'] as $name) {
+            $value = $response->header($name);
+            if (is_string($value) && $value !== '') {
+                $headers[$name] = $value;
+            }
+        }
+
+        if (! isset($headers['Content-Disposition'])) {
+            $headers['Content-Disposition'] = 'inline; filename="'.basename($path).'"';
+        }
+
+        return response()->stream(function () use ($body): void {
+            while (! $body->eof()) {
+                echo $body->read(8192);
+            }
+        }, $response->status(), $headers);
+    }
+
+    /**
      * Resolve the base public URL prefix for stored media paths.
      */
     public static function publicBaseUrl(): string
     {
+        $mediaBase = self::mediaBaseUrl();
+
+        if ($mediaBase !== null) {
+            return $mediaBase.'/storage';
+        }
+
         $diskName = self::publicDiskName();
 
         if ($diskName === 'public') {
@@ -115,6 +358,53 @@ final class MediaStorage
         $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
         return in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'bmp'], true);
+    }
+
+    private static function mediaHttp(): PendingRequest
+    {
+        return Http::withToken(self::mediaToken())
+            ->acceptJson()
+            ->timeout(30);
+    }
+
+    private static function fileContents(UploadedFile $file): string
+    {
+        $contents = file_get_contents($file->getRealPath());
+
+        if ($contents === false) {
+            throw new RuntimeException('Gagal membaca berkas unggahan.');
+        }
+
+        return $contents;
+    }
+
+    private static function extractPath(HttpResponse $response, string $message): string
+    {
+        if (! $response->successful()) {
+            throw new RuntimeException($message.' HTTP '.$response->status().'.');
+        }
+
+        $path = $response->json('path');
+
+        if (! is_string($path) || $path === '') {
+            throw new RuntimeException($message.' Respons server media tidak berisi path.');
+        }
+
+        return $path;
+    }
+
+    private static function privateFileUrl(string $base, string $path): string
+    {
+        $encoded = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
+
+        return $base.'/files/'.$encoded;
+    }
+
+    private static function publicFileUrl(string $base, string $path): string
+    {
+        $encoded = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
+
+        return rtrim($base, '/').'/storage/'.$encoded;
     }
 
     /**

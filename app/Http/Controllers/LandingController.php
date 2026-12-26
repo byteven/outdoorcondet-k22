@@ -42,15 +42,15 @@ class LandingController extends Controller
                 'pickup_date' => $filters['pickup']?->format('Y-m-d'),
                 'return_date' => $filters['return']?->format('Y-m-d'),
             ],
-            'catalog' => Inertia::defer(fn (): array => $this->catalog($filters)),
+            'catalog' => $this->catalog($filters),
         ]);
     }
 
     /**
-     * Build the catalog payload shown on the landing page.
+     * Build the catalog payload for the active tab only.
      *
-     * Products and packages are always resolved so a single deferred
-     * prop serves both tabs; pagination metadata follows the active tab.
+     * Loading just the active tab avoids querying both products and
+     * packages on every home page request.
      *
      * @param  array{tab: string, search: string, category: int|null, page: int, per_page: int, pickup: Carbon|null, return: Carbon|null}  $filters
      * @return array{
@@ -67,16 +67,24 @@ class LandingController extends Controller
             $filters['return'],
         );
 
+        if ($filters['tab'] === 'bundle') {
+            $packages = $this->packages($filters, $availability);
+
+            return [
+                'categories' => [],
+                'products' => null,
+                'packages' => $packages['packages'],
+                'pagination' => $packages['pagination'],
+            ];
+        }
+
         $products = $this->products($filters, $availability);
-        $packages = $this->packages($filters, $availability);
 
         return [
             'categories' => $this->categories(),
             'products' => $products['products'],
-            'packages' => $packages['packages'],
-            'pagination' => $filters['tab'] === 'bundle'
-                ? $packages['pagination']
-                : $products['pagination'],
+            'packages' => null,
+            'pagination' => $products['pagination'],
         ];
     }
 
@@ -171,12 +179,23 @@ class LandingController extends Controller
         }
 
         $paginated = $query->paginate($filters['per_page'], ['*'], 'page', $filters['page']);
+        $items = collect($paginated->items());
+
+        $availabilityByPackage = ($availability && $filters['pickup'] && $filters['return'])
+            ? $availability->batchAvailablePackageStock(
+                $items,
+                $filters['pickup'],
+                $filters['return'],
+            )
+            : null;
 
         return [
-            'packages' => collect($paginated->items())
+            'packages' => $items
                 ->map(fn (Package $package): array => $this->packageCardPayload(
                     $package,
-                    $this->availableForPackage($package, $availability, $filters['pickup'], $filters['return']),
+                    $availabilityByPackage === null
+                        ? null
+                        : ($availabilityByPackage[$package->id] ?? 0),
                 ))
                 ->values()
                 ->all(),
@@ -220,32 +239,35 @@ class LandingController extends Controller
         }
 
         $paginated = $query->paginate($filters['per_page'], ['*'], 'page', $filters['page']);
+        $items = collect($paginated->items());
+
+        $availabilityByVariant = null;
+
+        if ($availability && $filters['pickup'] && $filters['return']) {
+            $variantIds = $items
+                ->flatMap(fn (Product $product): array => $product->variants
+                    ->pluck('id')
+                    ->all())
+                ->unique()
+                ->values()
+                ->all();
+
+            $availabilityByVariant = $availability->batchAvailableStock(
+                $variantIds,
+                $filters['pickup'],
+                $filters['return'],
+            );
+        }
 
         return [
-            'products' => collect($paginated->items())
+            'products' => $items
                 ->map(fn (Product $product): array => $this->productCardPayload(
                     $product,
-                    $this->availableForProduct($product, $availability, $filters['pickup'], $filters['return']),
+                    $this->availableForProductFromMap($product, $availabilityByVariant),
                 ))
                 ->values()
                 ->all(),
             'pagination' => $this->paginationPayload($paginated),
         ];
-    }
-
-    /**
-     * Available package stock = the limiting item's availability.
-     */
-    private function availableForPackage(
-        Package $package,
-        ?AvailabilityService $availability,
-        ?Carbon $pickupDate,
-        ?Carbon $returnDate,
-    ): ?int {
-        if (! $availability || ! $pickupDate || ! $returnDate) {
-            return null;
-        }
-
-        return $availability->availablePackageStock($package->id, $pickupDate, $returnDate);
     }
 }

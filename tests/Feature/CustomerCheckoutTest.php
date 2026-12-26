@@ -12,6 +12,7 @@ use App\Models\User;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
@@ -223,6 +224,84 @@ test('bukti pembayaran DP dapat diunggah', function () {
 
     expect($rental->fresh()->status)->toBe('waiting_confirmation')
         ->and($rental->fresh()->payments->first()->proof_path)->not()->toBeNull();
+});
+
+test('kegagalan semua server media saat unggah bukti menjadi error validasi, bukan 500', function () {
+    $customer = User::query()->first();
+    $customerId = Customer::query()->where('user_id', $customer->id)->first()->id;
+
+    $rental = Rental::factory()->create([
+        'customer_id' => $customerId,
+        'payment_type' => 'full',
+        'status' => 'pending_payment',
+    ]);
+    $rental->payments()->create([
+        'amount' => 100000,
+        'proof_path' => null,
+        'status' => 'waiting',
+    ]);
+
+    config([
+        'filesystems.media.base_url' => null,
+        'filesystems.media.private_base_url' => 'https://private.example.test',
+        'filesystems.media.token' => 'secret-token',
+    ]);
+
+    Http::fake([
+        'https://private.example.test/files' => Http::response(['message' => 'Not Found'], 404),
+    ]);
+
+    $this->from(route('checkout.show', ['rental' => $rental->rental_code]))
+        ->post(route('checkout.payment.store', ['rental' => $rental->rental_code]), [
+            'proof' => UploadedFile::fake()->create('proof.pdf', 100, 'application/pdf'),
+        ])
+        ->assertRedirect()
+        ->assertSessionHasErrors(['proof']);
+
+    expect($rental->fresh()->status)->toBe('pending_payment')
+        ->and($rental->fresh()->payments->first()->proof_path)->toBeNull();
+});
+
+test('unggah bukti pembayaran fallback ke server media publik saat server privat gagal', function () {
+    $customer = User::query()->first();
+    $customerId = Customer::query()->where('user_id', $customer->id)->first()->id;
+
+    $rental = Rental::factory()->create([
+        'customer_id' => $customerId,
+        'payment_type' => 'full',
+        'status' => 'pending_payment',
+    ]);
+    $rental->payments()->create([
+        'amount' => 100000,
+        'proof_path' => null,
+        'status' => 'waiting',
+    ]);
+
+    config([
+        'filesystems.media.base_url' => 'https://media.example.test',
+        'filesystems.media.private_base_url' => 'https://private.example.test',
+        'filesystems.media.token' => 'secret-token',
+    ]);
+
+    Http::fake([
+        'https://private.example.test/files' => Http::response(['message' => 'Not Found'], 404),
+        'https://media.example.test/_media/upload' => Http::response([
+            'path' => 'rental-payments/fallback-proof.jpg',
+        ], 201),
+    ]);
+
+    $this->post(route('checkout.payment.store', ['rental' => $rental->rental_code]), [
+        'proof' => UploadedFile::fake()->createWithContent(
+            'qris.jpg',
+            base64_decode('/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AVN//2Q=='),
+        ),
+    ])->assertRedirect();
+
+    expect($rental->fresh()->status)->toBe('waiting_confirmation')
+        ->and($rental->fresh()->payments->first()->proof_path)->toBe('rental-payments/fallback-proof.jpg');
+
+    Http::assertSent(fn ($request) => $request->url() === 'https://media.example.test/_media/upload'
+        && $request->hasHeader('Authorization', 'Bearer secret-token'));
 });
 
 test('bukti pembayaran ditolak setelah batas waktu lewat', function () {

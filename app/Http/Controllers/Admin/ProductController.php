@@ -145,7 +145,7 @@ class ProductController extends Controller
 
         DB::transaction(function () use ($product): void {
             foreach ($product->images as $image) {
-                MediaStorage::publicDisk()->delete($image->image_path);
+                MediaStorage::deletePublic($image->image_path);
             }
             $product->delete();
         });
@@ -216,11 +216,9 @@ class ProductController extends Controller
             return;
         }
 
-        $diskName = MediaStorage::publicDiskName();
-
         foreach ($request->file('images') as $index => $file) {
             $product->images()->create([
-                'image_path' => MediaStorage::ensureStoredPath($file->store('products', $diskName)),
+                'image_path' => MediaStorage::storePublic($file, 'products'),
                 'is_primary' => $index === $primaryIndex,
             ]);
         }
@@ -238,20 +236,19 @@ class ProductController extends Controller
         if (is_array($keepIds)) {
             $removed = $product->images()->whereNotIn('id', $keepIds ?: [0])->get();
             foreach ($removed as $image) {
-                MediaStorage::publicDisk()->delete($image->image_path);
+                MediaStorage::deletePublic($image->image_path);
                 $image->delete();
             }
         }
 
-        $existingCount = is_array($keepIds) ? $product->images()->count() : $product->images()->count();
+        $existingCount = $product->images()->count();
         $primaryIndex = (int) ($validated['primary_image'] ?? 0);
 
         if ($request->hasFile('images')) {
-            $diskName = MediaStorage::publicDiskName();
             $offset = is_array($keepIds) ? count($keepIds) : $existingCount;
             foreach ($request->file('images') as $index => $file) {
                 $product->images()->create([
-                    'image_path' => MediaStorage::ensureStoredPath($file->store('products', $diskName)),
+                    'image_path' => MediaStorage::storePublic($file, 'products'),
                     'is_primary' => ($offset + $index) === $primaryIndex,
                 ]);
             }

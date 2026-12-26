@@ -52,7 +52,9 @@ class UpdatePackageRequest extends FormRequest
                 'required',
                 'string',
                 'max:120',
-                Rule::unique('packages', 'slug')->ignore($packageId),
+                Rule::unique('packages', 'slug')
+                    ->ignore($packageId)
+                    ->whereNull('deleted_at'),
             ],
             'description' => ['nullable', 'string', 'max:1000'],
             'daily_price' => ['required', 'numeric', 'gt:0', 'max:100000000'],

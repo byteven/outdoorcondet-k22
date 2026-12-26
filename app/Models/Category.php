@@ -27,6 +27,13 @@ class Category extends Model
     use HasFactory, SoftDeletes;
 
     /**
+     * Kolom generated khusus index unique data aktif.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['active_slug'];
+
+    /**
      * Scope a query to search categories by name, slug, or description.
      *
      * @param  Builder<Category>  $query

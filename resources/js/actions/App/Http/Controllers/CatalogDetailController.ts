@@ -98,7 +98,7 @@ product.head = (args: { productSlug: string | number } | [productSlug: string | 
     product.form = productForm
 /**
 * @see \App\Http\Controllers\CatalogDetailController::packageMethod
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
 export const packageMethod = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +113,7 @@ packageMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\CatalogDetailController::packageMethod
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
 packageMethod.url = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -141,7 +141,7 @@ packageMethod.url = (args: { packageSlug: string | number } | [packageSlug: stri
 
 /**
 * @see \App\Http\Controllers\CatalogDetailController::packageMethod
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
 packageMethod.get = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -150,7 +150,7 @@ packageMethod.get = (args: { packageSlug: string | number } | [packageSlug: stri
 })
 /**
 * @see \App\Http\Controllers\CatalogDetailController::packageMethod
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
 packageMethod.head = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -160,7 +160,7 @@ packageMethod.head = (args: { packageSlug: string | number } | [packageSlug: str
 
     /**
 * @see \App\Http\Controllers\CatalogDetailController::packageMethod
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
     const packageMethodForm = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -170,7 +170,7 @@ packageMethod.head = (args: { packageSlug: string | number } | [packageSlug: str
 
             /**
 * @see \App\Http\Controllers\CatalogDetailController::packageMethod
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
         packageMethodForm.get = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -179,7 +179,7 @@ packageMethod.head = (args: { packageSlug: string | number } | [packageSlug: str
         })
             /**
 * @see \App\Http\Controllers\CatalogDetailController::packageMethod
- * @see app/Http/Controllers/CatalogDetailController.php:80
+ * @see app/Http/Controllers/CatalogDetailController.php:78
  * @route '/paket/{packageSlug}'
  */
         packageMethodForm.head = (args: { packageSlug: string | number } | [packageSlug: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

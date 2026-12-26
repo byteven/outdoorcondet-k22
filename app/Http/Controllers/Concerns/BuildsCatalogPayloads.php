@@ -179,6 +179,24 @@ trait BuildsCatalogPayloads
     }
 
     /**
+     * Available stock for a product from a precomputed variant availability map.
+     *
+     * @param  array<int, int>|null  $availabilityByVariant
+     */
+    protected function availableForProductFromMap(
+        Product $product,
+        ?array $availabilityByVariant,
+    ): ?int {
+        if ($availabilityByVariant === null) {
+            return null;
+        }
+
+        return (int) $product->variants->sum(
+            fn (ProductVariant $variant): int => $availabilityByVariant[$variant->id] ?? 0,
+        );
+    }
+
+    /**
      * Path gambar galeri produk, diurutkan gambar utama lebih dulu.
      */
     protected function galleryImages(Collection $images): array

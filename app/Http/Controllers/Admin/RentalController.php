@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Aksi admin pada rental (CU-06, AD-07 tanpa pencatatan pickup):
@@ -165,7 +165,7 @@ class RentalController extends Controller
         $proofUrl = null;
         $proofIsImage = false;
 
-        if ($proofPath && MediaStorage::privateDisk()->exists($proofPath)) {
+        if ($proofPath && MediaStorage::privateExists($proofPath)) {
             $proofUrl = route('admin.rentals.payment-proof', ['rental' => $rental->rental_code]);
             $proofIsImage = MediaStorage::isImagePath($proofPath);
         }
@@ -232,7 +232,7 @@ class RentalController extends Controller
      * Tampilkan berkas bukti pembayaran milik rental (disk privat local)
      * khusus untuk akses admin terverifikasi.
      */
-    public function paymentProof(Rental $rental): StreamedResponse
+    public function paymentProof(Rental $rental): SymfonyResponse
     {
         $payment = $rental->payments()
             ->whereNotNull('proof_path')
@@ -241,11 +241,7 @@ class RentalController extends Controller
 
         abort_if($payment === null, 404);
 
-        $disk = MediaStorage::privateDisk();
-
-        abort_unless($disk->exists($payment->proof_path), 404);
-
-        return $disk->response($payment->proof_path);
+        return MediaStorage::privateResponse($payment->proof_path);
     }
 
     /**

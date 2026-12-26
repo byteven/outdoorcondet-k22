@@ -5,7 +5,21 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = (() => {
+    const value = import.meta.env.VITE_APP_NAME;
+
+    if (typeof value !== 'string') {
+        return 'OutdoorCondet';
+    }
+
+    const trimmed = value.trim();
+
+    if (trimmed === '' || trimmed.includes('${')) {
+        return 'OutdoorCondet';
+    }
+
+    return trimmed;
+})();
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

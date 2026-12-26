@@ -32,7 +32,9 @@ class UpdateAttributeRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('attributes', 'name')->ignore($attributeId),
+                Rule::unique('attributes', 'name')
+                    ->ignore($attributeId)
+                    ->whereNull('deleted_at'),
             ],
             'description' => ['nullable', 'string', 'max:500'],
         ];

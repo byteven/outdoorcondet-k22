@@ -26,6 +26,13 @@ class Attribute extends Model
     use HasFactory, SoftDeletes;
 
     /**
+     * Kolom generated khusus index unique data aktif.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['active_name'];
+
+    /**
      * Scope a query to search attributes by name or description.
      *
      * @param  Builder<Attribute>  $query

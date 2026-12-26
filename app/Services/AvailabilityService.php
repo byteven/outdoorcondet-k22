@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Package;
 use App\Models\PackageItem;
 use App\Models\ProductVariant;
 use App\Models\Rental;
@@ -9,6 +10,7 @@ use App\Models\RentalItem;
 use App\Models\VariantMaintenance;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 /**
  * Menghitung ketersediaan stok mempertimbangkan:
@@ -160,7 +162,99 @@ class AvailabilityService
         $availability = $this->batchAvailableStock($variantIds, $pickupDate, $returnDate);
         $variantsByProduct = $selectableVariants->groupBy('product_id');
 
-        return $items->reduce(function (int $carry, PackageItem $item) use (
+        return $this->packageAvailabilityFrom(
+            $items,
+            $availability,
+            $variantsByProduct,
+            $selectedVariantIds,
+        );
+    }
+
+    /**
+     * Batch version: ketersediaan banyak paket sekaligus.
+     *
+     * Paket harus sudah memuat relasi `items`. Semua varian yang terlibat
+     * dihitung dalam satu panggilan batchAvailableStock.
+     *
+     * @param  iterable<int, Package>  $packages
+     * @return array<int, int> packageId => jumlah paket tersedia
+     */
+    public function batchAvailablePackageStock(
+        iterable $packages,
+        CarbonInterface $pickupDate,
+        CarbonInterface $returnDate,
+    ): array {
+        $packages = collect($packages)->filter()->values();
+
+        if ($packages->isEmpty()) {
+            return [];
+        }
+
+        $allItems = $packages->flatMap(fn (Package $package): Collection => $package->items);
+
+        $selectableProductIds = $allItems
+            ->where('allow_variant_selection', true)
+            ->pluck('product_id')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $selectableVariants = $selectableProductIds === []
+            ? collect()
+            : ProductVariant::query()
+                ->whereIn('product_id', $selectableProductIds)
+                ->where('is_active', true)
+                ->get(['id', 'product_id']);
+
+        $fixedVariantIds = $allItems
+            ->where('allow_variant_selection', false)
+            ->pluck('product_variant_id')
+            ->filter()
+            ->all();
+
+        $variantIds = array_values(array_unique([
+            ...$fixedVariantIds,
+            ...$selectableVariants->pluck('id')->all(),
+        ]));
+
+        $availability = $this->batchAvailableStock($variantIds, $pickupDate, $returnDate);
+        $variantsByProduct = $selectableVariants->groupBy('product_id');
+
+        $result = [];
+
+        foreach ($packages as $package) {
+            $result[$package->id] = $this->packageAvailabilityFrom(
+                $package->items,
+                $availability,
+                $variantsByProduct,
+            );
+        }
+
+        return $result;
+    }
+
+    /**
+     * Hitung ketersediaan satu paket dari map stok varian yang sudah dihitung.
+     *
+     * @param  iterable<int, PackageItem>  $items
+     * @param  array<int, int>  $availability
+     * @param  Collection<string, Collection<int, ProductVariant>>  $variantsByProduct
+     * @param  array<int, int>  $selectedVariantIds
+     */
+    private function packageAvailabilityFrom(
+        iterable $items,
+        array $availability,
+        Collection $variantsByProduct,
+        array $selectedVariantIds = [],
+    ): int {
+        $items = collect($items);
+
+        if ($items->isEmpty()) {
+            return 0;
+        }
+
+        return (int) $items->reduce(function (int $carry, PackageItem $item) use (
             $availability,
             $selectedVariantIds,
             $variantsByProduct,

@@ -59,11 +59,9 @@ class CatalogDetailController extends Controller
         return Inertia::render('products/show', [
             'filters' => $this->filterDates($range['pickup'], $range['return']),
             'detail' => $this->productPayload($product, $availabilityByVariant),
-            'availability' => $this->availableForProduct(
+            'availability' => $this->availableForProductFromMap(
                 $product,
-                $availability,
-                $range['pickup'],
-                $range['return'],
+                $availabilityByVariant,
             ),
             'in_cart_ids' => $this->inCartIds(
                 $request,
@@ -439,11 +437,29 @@ class CatalogDetailController extends Controller
             $related = $related->concat($filler);
         }
 
+        $availabilityByVariant = null;
+
+        if ($availability && $range['pickup'] && $range['return']) {
+            $variantIds = $related
+                ->flatMap(fn (Product $item): array => $item->variants
+                    ->pluck('id')
+                    ->all())
+                ->unique()
+                ->values()
+                ->all();
+
+            $availabilityByVariant = $availability->batchAvailableStock(
+                $variantIds,
+                $range['pickup'],
+                $range['return'],
+            );
+        }
+
         return $related
             ->values()
             ->map(fn (Product $item): array => $this->productCardPayload(
                 $item,
-                $this->availableForProduct($item, $availability, $range['pickup'], $range['return']),
+                $this->availableForProductFromMap($item, $availabilityByVariant),
             ))
             ->all();
     }

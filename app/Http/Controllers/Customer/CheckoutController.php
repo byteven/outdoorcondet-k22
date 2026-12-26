@@ -11,9 +11,10 @@ use App\Services\CheckoutService;
 use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * CU-06 Checkout: halaman detail transaksi & pembayaran online.
@@ -48,18 +49,18 @@ class CheckoutController extends Controller
         $rentals = Rental::where('customer_id', $customer->id)
             ->when(
                 $status === 'siap_diambil',
-                fn($query) => $query->whereIn('status', ['dp_paid', 'fully_paid']),
+                fn ($query) => $query->whereIn('status', ['dp_paid', 'fully_paid']),
             )
             ->when(
                 ! in_array($status, ['all', 'siap_diambil'], true),
-                fn($query) => $query->where('status', $status),
+                fn ($query) => $query->where('status', $status),
             )
             ->orderByDesc('start_date')
             ->orderByDesc('created_at')
             ->get();
 
         return Inertia::render('checkout/index', [
-            'rentals' => $rentals->map(fn(Rental $rental): array => [
+            'rentals' => $rentals->map(fn (Rental $rental): array => [
                 'rental_code' => $rental->rental_code,
                 'status' => $rental->status,
                 'start_date' => $rental->start_date?->format('Y-m-d'),
@@ -121,12 +122,18 @@ class CheckoutController extends Controller
         $this->authorizeRentalOwner($request, $rental);
 
         $validated = $request->validate([
-            'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ]);
 
-        $path = MediaStorage::ensureStoredPath(
-            $validated['proof']->store('rental-payments', MediaStorage::privateDiskName()),
-        );
+        try {
+            $path = MediaStorage::storePrivate($validated['proof'], 'rental-payments');
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            throw ValidationException::withMessages([
+                'proof' => 'Gagal mengunggah bukti pembayaran. Silakan coba lagi beberapa saat lagi.',
+            ]);
+        }
 
         $this->checkoutService->recordPayment($rental, $path);
 
@@ -142,7 +149,7 @@ class CheckoutController extends Controller
      * Tampilkan berkas bukti pembayaran milik rental (disk local,
      * tidak dapat diakses publik).
      */
-    public function paymentProof(Request $request, Rental $rental): StreamedResponse
+    public function paymentProof(Request $request, Rental $rental): SymfonyResponse
     {
         $this->authorizeRentalOwner($request, $rental);
 
@@ -153,11 +160,7 @@ class CheckoutController extends Controller
 
         abort_if($payment === null, 404);
 
-        $disk = MediaStorage::privateDisk();
-
-        abort_unless($disk->exists($payment->proof_path), 404);
-
-        return $disk->response($payment->proof_path);
+        return MediaStorage::privateResponse($payment->proof_path);
     }
 
     /**
@@ -268,7 +271,7 @@ class CheckoutController extends Controller
     private function paymentProofPayload(Rental $rental): ?array
     {
         $payment = $rental->payments->firstWhere(
-            fn(RentalPayment $payment): bool => $payment->proof_path !== null,
+            fn (RentalPayment $payment): bool => $payment->proof_path !== null,
         );
 
         if ($payment === null) {

@@ -53,8 +53,8 @@ export function PaymentProofDialog({
             return 'Format file harus JPG, PNG, atau PDF.';
         }
 
-        if (selected.size > 5 * 1024 * 1024) {
-            return 'Ukuran file maksimal 5 MB.';
+        if (selected.size > 4 * 1024 * 1024) {
+            return 'Ukuran file maksimal 4 MB.';
         }
 
         return null;
@@ -192,7 +192,7 @@ export function PaymentProofDialog({
                                         Unggah bukti transfer
                                     </p>
                                     <p className="text-xs text-muted-foreground/70 text-center">
-                                        JPG, PNG, atau PDF. Maks. 5 MB.
+                                        JPG, PNG, atau PDF. Maks. 4 MB.
                                     </p>
                                 </div>
                             )}

@@ -56,4 +56,17 @@ class PackageItem extends Model
     {
         return $this->belongsTo(ProductVariant::class, 'product_variant_id');
     }
+
+    /**
+     * Whether produk yang direferensikan item ini sudah dihapus (soft delete).
+     * Relasi product bisa saja sudah dimuat dengan withTrashed() untuk admin.
+     */
+    public function isProductDeleted(): bool
+    {
+        $product = $this->relationLoaded('product')
+            ? $this->product
+            : Product::withTrashed()->find($this->product_id);
+
+        return $product === null || $product->trashed();
+    }
 }

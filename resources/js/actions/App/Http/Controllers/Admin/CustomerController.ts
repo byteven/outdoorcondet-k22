@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\CustomerController::store
- * @see app/Http/Controllers/Admin/CustomerController.php:92
+ * @see app/Http/Controllers/Admin/CustomerController.php:93
  * @route '/admin/pelanggan'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CustomerController::store
- * @see app/Http/Controllers/Admin/CustomerController.php:92
+ * @see app/Http/Controllers/Admin/CustomerController.php:93
  * @route '/admin/pelanggan'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CustomerController::store
- * @see app/Http/Controllers/Admin/CustomerController.php:92
+ * @see app/Http/Controllers/Admin/CustomerController.php:93
  * @route '/admin/pelanggan'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CustomerController::store
- * @see app/Http/Controllers/Admin/CustomerController.php:92
+ * @see app/Http/Controllers/Admin/CustomerController.php:93
  * @route '/admin/pelanggan'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CustomerController::store
- * @see app/Http/Controllers/Admin/CustomerController.php:92
+ * @see app/Http/Controllers/Admin/CustomerController.php:93
  * @route '/admin/pelanggan'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Admin\CustomerController::update
- * @see app/Http/Controllers/Admin/CustomerController.php:166
+ * @see app/Http/Controllers/Admin/CustomerController.php:167
  * @route '/admin/pelanggan/{customer}'
  */
 export const update = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -149,7 +149,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CustomerController::update
- * @see app/Http/Controllers/Admin/CustomerController.php:166
+ * @see app/Http/Controllers/Admin/CustomerController.php:167
  * @route '/admin/pelanggan/{customer}'
  */
 update.url = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ update.url = (args: { customer: number | { id: number } } | [customer: number | 
 
 /**
 * @see \App\Http\Controllers\Admin\CustomerController::update
- * @see app/Http/Controllers/Admin/CustomerController.php:166
+ * @see app/Http/Controllers/Admin/CustomerController.php:167
  * @route '/admin/pelanggan/{customer}'
  */
 update.put = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -192,7 +192,7 @@ update.put = (args: { customer: number | { id: number } } | [customer: number | 
 
     /**
 * @see \App\Http\Controllers\Admin\CustomerController::update
- * @see app/Http/Controllers/Admin/CustomerController.php:166
+ * @see app/Http/Controllers/Admin/CustomerController.php:167
  * @route '/admin/pelanggan/{customer}'
  */
     const updateForm = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ update.put = (args: { customer: number | { id: number } } | [customer: number | 
 
             /**
 * @see \App\Http\Controllers\Admin\CustomerController::update
- * @see app/Http/Controllers/Admin/CustomerController.php:166
+ * @see app/Http/Controllers/Admin/CustomerController.php:167
  * @route '/admin/pelanggan/{customer}'
  */
         updateForm.put = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +223,7 @@ update.put = (args: { customer: number | { id: number } } | [customer: number | 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Admin\CustomerController::destroy
- * @see app/Http/Controllers/Admin/CustomerController.php:196
+ * @see app/Http/Controllers/Admin/CustomerController.php:197
  * @route '/admin/pelanggan/{customer}'
  */
 export const destroy = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +238,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CustomerController::destroy
- * @see app/Http/Controllers/Admin/CustomerController.php:196
+ * @see app/Http/Controllers/Admin/CustomerController.php:197
  * @route '/admin/pelanggan/{customer}'
  */
 destroy.url = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -271,7 +271,7 @@ destroy.url = (args: { customer: number | { id: number } } | [customer: number |
 
 /**
 * @see \App\Http\Controllers\Admin\CustomerController::destroy
- * @see app/Http/Controllers/Admin/CustomerController.php:196
+ * @see app/Http/Controllers/Admin/CustomerController.php:197
  * @route '/admin/pelanggan/{customer}'
  */
 destroy.delete = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +281,7 @@ destroy.delete = (args: { customer: number | { id: number } } | [customer: numbe
 
     /**
 * @see \App\Http\Controllers\Admin\CustomerController::destroy
- * @see app/Http/Controllers/Admin/CustomerController.php:196
+ * @see app/Http/Controllers/Admin/CustomerController.php:197
  * @route '/admin/pelanggan/{customer}'
  */
     const destroyForm = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +296,7 @@ destroy.delete = (args: { customer: number | { id: number } } | [customer: numbe
 
             /**
 * @see \App\Http\Controllers\Admin\CustomerController::destroy
- * @see app/Http/Controllers/Admin/CustomerController.php:196
+ * @see app/Http/Controllers/Admin/CustomerController.php:197
  * @route '/admin/pelanggan/{customer}'
  */
         destroyForm.delete = (args: { customer: number | { id: number } } | [customer: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Customer;
+use App\Models\Rental;
 use App\Models\User;
 use App\UserRole;
 use Inertia\Testing\AssertableInertia;
@@ -91,6 +92,33 @@ test('an inactive email can be reused and restores the account', function () {
         ->and($restored->is_active)->toBeTrue()
         ->and($restored->phone_number)->toBe('62812999888777')
         ->and($restored->user->name)->toBe('Udin Kembali');
+});
+
+test('admins cannot delete a customer who has rentals', function () {
+    $customer = Customer::factory()->create();
+    Rental::factory()->create(['customer_id' => $customer->id]);
+
+    $this->actingAs($this->admin)
+        ->delete(route('admin.customers.destroy', $customer))
+        ->assertRedirect()
+        ->assertSessionHas('inertia.flash_data.toast.type', 'error');
+
+    $fresh = $customer->fresh();
+
+    expect($fresh)->not->toBeNull()
+        ->and($fresh->trashed())->toBeFalse()
+        ->and($fresh->is_active)->toBeTrue();
+    $this->assertNotSoftDeleted('customers', ['id' => $customer->id]);
+});
+
+test('customer index exposes rental count', function () {
+    $customer = Customer::factory()->create();
+    Rental::factory()->create(['customer_id' => $customer->id]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.customers.index'))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('customers.data.0.rentals_count', 1));
 });
 
 test('an active email cannot be reused', function () {

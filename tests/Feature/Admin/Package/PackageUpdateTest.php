@@ -166,6 +166,31 @@ test('updating a package rejects duplicate item products', function () {
         ->assertSessionHasErrors(['items.1.product_id']);
 });
 
+test('updating a package rejects a soft-deleted product item', function () {
+    $package = seededPackageForUpdate();
+    $variant = ProductVariant::factory()->create(['stock' => 5]);
+    $variant->product->delete();
+
+    $this->actingAs($this->admin)
+        ->put(
+            route('admin.packages.update', $package),
+            updatePackagePayload($package, [
+                'items' => [
+                    [
+                        'product_id' => $variant->product_id,
+                        'allow_variant_selection' => false,
+                        'product_variant_id' => $variant->id,
+                        'quantity' => 1,
+                    ],
+                ],
+            ]),
+        )
+        ->assertSessionHasErrors(['items.0.product_id']);
+
+    expect($package->fresh()->items()->count())->toBe(1)
+        ->and($package->fresh()->items()->first()->product_id)->not->toBe($variant->product_id);
+});
+
 test('updating a package supports free variant selection', function () {
     $package = seededPackageForUpdate();
     $product = Product::factory()->create();

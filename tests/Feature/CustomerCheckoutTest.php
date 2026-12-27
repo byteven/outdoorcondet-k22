@@ -164,6 +164,53 @@ test('checkout ditolak jika item tidak tersedia untuk rentang tanggal', function
     ])->assertSessionHasErrors(['cart']);
 });
 
+test('checkout ditolak jika produk di keranjang sudah dihapus', function () {
+    $variant = checkoutVariant();
+
+    $this->post(route('cart.store'), [
+        'rentable_type' => 'variant',
+        'rentable_id' => $variant->id,
+        'quantity' => 1,
+        'pickup_date' => '2026-11-01',
+        'return_date' => '2026-11-03',
+    ])->assertRedirect();
+
+    $variant->product->delete();
+
+    $this->post(route('checkout.store'), [
+        'payment_type' => 'full',
+    ])->assertSessionHasErrors(['cart']);
+
+    expect(Rental::count())->toBe(0);
+});
+
+test('checkout ditolak jika paket di keranjang memuat produk yang sudah dihapus', function () {
+    $variant = checkoutVariant();
+    $package = Package::factory()->create();
+    $package->items()->create([
+        'product_id' => $variant->product_id,
+        'product_variant_id' => $variant->id,
+        'allow_variant_selection' => false,
+        'quantity' => 1,
+    ]);
+
+    $this->post(route('cart.store'), [
+        'rentable_type' => 'package',
+        'rentable_id' => $package->id,
+        'quantity' => 1,
+        'pickup_date' => '2026-11-01',
+        'return_date' => '2026-11-03',
+    ])->assertRedirect();
+
+    $variant->product->delete();
+
+    $this->post(route('checkout.store'), [
+        'payment_type' => 'full',
+    ])->assertSessionHasErrors(['cart']);
+
+    expect(Rental::count())->toBe(0);
+});
+
 test('halaman detail transaksi hanya dapat diakses pemilik rental', function () {
     $customer = User::query()->first();
     $rental = Rental::factory()->create([

@@ -478,8 +478,34 @@ export default function Dashboard({
                         </div>
 
                         <div className="flex items-center gap-3">
-                            {/* Filter Mode Series */}
-                            <div className="flex items-center bg-muted/60 p-1 rounded-md border border-border">
+                            {/* Filter Mode Series - Dropdown untuk Mobile */}
+                            <div className="md:hidden">
+                                <Select
+                                    value={chartMode}
+                                    onValueChange={(val) => setChartMode(val as 'semua' | 'order' | 'omzet')}
+                                >
+                                    <SelectTrigger
+                                        className="h-8 w-28 text-xs font-medium border-border bg-card"
+                                        aria-label="Filter tren kinerja"
+                                    >
+                                        <SelectValue placeholder="Mode grafik" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="semua" className="text-xs">
+                                            Semua
+                                        </SelectItem>
+                                        <SelectItem value="order" className="text-xs">
+                                            Order
+                                        </SelectItem>
+                                        <SelectItem value="omzet" className="text-xs">
+                                            Omzet
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Filter Mode Series - Tombol Segmented untuk Desktop */}
+                            <div className="hidden items-center bg-muted/60 p-1 rounded-md border border-border md:flex">
                                 <button
                                     type="button"
                                     onClick={() => setChartMode('semua')}

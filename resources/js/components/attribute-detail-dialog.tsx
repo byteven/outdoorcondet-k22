@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -25,6 +25,7 @@ export type AttributeRow = {
     id: number;
     name: string;
     description: string | null;
+    variants_count: number;
     created_at: string | null;
     updated_at: string | null;
 };
@@ -204,24 +205,43 @@ export function AttributeDetailDialog({
                 </form>
 
                 <DialogFooter className="shrink-0 sm:justify-between">
-                    <DeleteConfirmDialog
-                        title={`Hapus atribut ${attribute.name}?`}
-                        description="Atribut ini akan dihapus dari opsi varian produk."
-                        processing={deleting}
-                        onConfirm={() => {
-                            router.delete(destroy(attribute.id).url, {
-                                preserveState: true,
-                                onStart: () => setDeleting(true),
-                                onFinish: () => setDeleting(false),
-                                onSuccess: () => {
-                                    onClose();
-                                    router.reload();
-                                },
-                            });
-                        }}
-                    />
+                    {attribute.variants_count > 0 ? (
+                        <div className="flex flex-col items-start gap-1">
+                            <Button
+                                type="button"
+                                variant="destructiveOutline"
+                                disabled
+                                title="Atribut masih digunakan oleh varian produk"
+                            >
+                                <Trash2 />
+                                Hapus
+                            </Button>
+                            <p className="max-w-[15rem] text-xs text-muted-foreground">
+                                Atribut tidak dapat dihapus karena masih
+                                digunakan oleh {attribute.variants_count} varian
+                                produk.
+                            </p>
+                        </div>
+                    ) : (
+                        <DeleteConfirmDialog
+                            title={`Hapus atribut ${attribute.name}?`}
+                            description="Atribut ini akan dihapus dari opsi varian produk."
+                            processing={deleting}
+                            onConfirm={() => {
+                                router.delete(destroy(attribute.id).url, {
+                                    preserveState: true,
+                                    onStart: () => setDeleting(true),
+                                    onFinish: () => setDeleting(false),
+                                    onSuccess: () => {
+                                        onClose();
+                                        router.reload();
+                                    },
+                                });
+                            }}
+                        />
+                    )}
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                         <DialogClose asChild>
                             <Button
                                 type="button"

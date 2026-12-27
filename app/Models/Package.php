@@ -103,7 +103,7 @@ class Package extends Model
         $resolved = [];
 
         foreach ($this->items as $item) {
-            if (! $item->allow_variant_selection) {
+            if (! $item->allow_variant_selection || $item->isProductDeleted()) {
                 continue;
             }
 
@@ -144,9 +144,16 @@ class Package extends Model
      * For items with free variant selection, every active variant can satisfy
      * the item, so each variant's capacity is added together.
      */
+    public function hasDeletedProduct(): bool
+    {
+        return $this->items->contains(
+            fn (PackageItem $item): bool => $item->isProductDeleted(),
+        );
+    }
+
     public function availableStock(): int
     {
-        if ($this->items->isEmpty()) {
+        if ($this->items->isEmpty() || $this->hasDeletedProduct()) {
             return 0;
         }
 

@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\PackageController::store
- * @see app/Http/Controllers/Admin/PackageController.php:96
+ * @see app/Http/Controllers/Admin/PackageController.php:101
  * @route '/admin/packages'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\PackageController::store
- * @see app/Http/Controllers/Admin/PackageController.php:96
+ * @see app/Http/Controllers/Admin/PackageController.php:101
  * @route '/admin/packages'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\PackageController::store
- * @see app/Http/Controllers/Admin/PackageController.php:96
+ * @see app/Http/Controllers/Admin/PackageController.php:101
  * @route '/admin/packages'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\PackageController::store
- * @see app/Http/Controllers/Admin/PackageController.php:96
+ * @see app/Http/Controllers/Admin/PackageController.php:101
  * @route '/admin/packages'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\PackageController::store
- * @see app/Http/Controllers/Admin/PackageController.php:96
+ * @see app/Http/Controllers/Admin/PackageController.php:101
  * @route '/admin/packages'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Admin\PackageController::update
- * @see app/Http/Controllers/Admin/PackageController.php:126
+ * @see app/Http/Controllers/Admin/PackageController.php:131
  * @route '/admin/packages/{package}'
  */
 export const update = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -149,7 +149,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\PackageController::update
- * @see app/Http/Controllers/Admin/PackageController.php:126
+ * @see app/Http/Controllers/Admin/PackageController.php:131
  * @route '/admin/packages/{package}'
  */
 update.url = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ update.url = (args: { package: number | { id: number } } | [packageParam: number
 
 /**
 * @see \App\Http\Controllers\Admin\PackageController::update
- * @see app/Http/Controllers/Admin/PackageController.php:126
+ * @see app/Http/Controllers/Admin/PackageController.php:131
  * @route '/admin/packages/{package}'
  */
 update.put = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -192,7 +192,7 @@ update.put = (args: { package: number | { id: number } } | [packageParam: number
 
     /**
 * @see \App\Http\Controllers\Admin\PackageController::update
- * @see app/Http/Controllers/Admin/PackageController.php:126
+ * @see app/Http/Controllers/Admin/PackageController.php:131
  * @route '/admin/packages/{package}'
  */
     const updateForm = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ update.put = (args: { package: number | { id: number } } | [packageParam: number
 
             /**
 * @see \App\Http\Controllers\Admin\PackageController::update
- * @see app/Http/Controllers/Admin/PackageController.php:126
+ * @see app/Http/Controllers/Admin/PackageController.php:131
  * @route '/admin/packages/{package}'
  */
         updateForm.put = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +223,7 @@ update.put = (args: { package: number | { id: number } } | [packageParam: number
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Admin\PackageController::destroy
- * @see app/Http/Controllers/Admin/PackageController.php:166
+ * @see app/Http/Controllers/Admin/PackageController.php:171
  * @route '/admin/packages/{package}'
  */
 export const destroy = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +238,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\PackageController::destroy
- * @see app/Http/Controllers/Admin/PackageController.php:166
+ * @see app/Http/Controllers/Admin/PackageController.php:171
  * @route '/admin/packages/{package}'
  */
 destroy.url = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -271,7 +271,7 @@ destroy.url = (args: { package: number | { id: number } } | [packageParam: numbe
 
 /**
 * @see \App\Http\Controllers\Admin\PackageController::destroy
- * @see app/Http/Controllers/Admin/PackageController.php:166
+ * @see app/Http/Controllers/Admin/PackageController.php:171
  * @route '/admin/packages/{package}'
  */
 destroy.delete = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +281,7 @@ destroy.delete = (args: { package: number | { id: number } } | [packageParam: nu
 
     /**
 * @see \App\Http\Controllers\Admin\PackageController::destroy
- * @see app/Http/Controllers/Admin/PackageController.php:166
+ * @see app/Http/Controllers/Admin/PackageController.php:171
  * @route '/admin/packages/{package}'
  */
     const destroyForm = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +296,7 @@ destroy.delete = (args: { package: number | { id: number } } | [packageParam: nu
 
             /**
 * @see \App\Http\Controllers\Admin\PackageController::destroy
- * @see app/Http/Controllers/Admin/PackageController.php:166
+ * @see app/Http/Controllers/Admin/PackageController.php:171
  * @route '/admin/packages/{package}'
  */
         destroyForm.delete = (args: { package: number | { id: number } } | [packageParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

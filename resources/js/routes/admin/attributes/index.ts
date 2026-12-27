@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::index
- * @see app/Http/Controllers/Admin/AttributeController.php:19
+ * @see app/Http/Controllers/Admin/AttributeController.php:20
  * @route '/admin/attributes'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::index
- * @see app/Http/Controllers/Admin/AttributeController.php:19
+ * @see app/Http/Controllers/Admin/AttributeController.php:20
  * @route '/admin/attributes'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::index
- * @see app/Http/Controllers/Admin/AttributeController.php:19
+ * @see app/Http/Controllers/Admin/AttributeController.php:20
  * @route '/admin/attributes'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::index
- * @see app/Http/Controllers/Admin/AttributeController.php:19
+ * @see app/Http/Controllers/Admin/AttributeController.php:20
  * @route '/admin/attributes'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\AttributeController::index
- * @see app/Http/Controllers/Admin/AttributeController.php:19
+ * @see app/Http/Controllers/Admin/AttributeController.php:20
  * @route '/admin/attributes'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\AttributeController::index
- * @see app/Http/Controllers/Admin/AttributeController.php:19
+ * @see app/Http/Controllers/Admin/AttributeController.php:20
  * @route '/admin/attributes'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\AttributeController::index
- * @see app/Http/Controllers/Admin/AttributeController.php:19
+ * @see app/Http/Controllers/Admin/AttributeController.php:20
  * @route '/admin/attributes'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::store
- * @see app/Http/Controllers/Admin/AttributeController.php:59
+ * @see app/Http/Controllers/Admin/AttributeController.php:75
  * @route '/admin/attributes'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::store
- * @see app/Http/Controllers/Admin/AttributeController.php:59
+ * @see app/Http/Controllers/Admin/AttributeController.php:75
  * @route '/admin/attributes'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::store
- * @see app/Http/Controllers/Admin/AttributeController.php:59
+ * @see app/Http/Controllers/Admin/AttributeController.php:75
  * @route '/admin/attributes'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\AttributeController::store
- * @see app/Http/Controllers/Admin/AttributeController.php:59
+ * @see app/Http/Controllers/Admin/AttributeController.php:75
  * @route '/admin/attributes'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\AttributeController::store
- * @see app/Http/Controllers/Admin/AttributeController.php:59
+ * @see app/Http/Controllers/Admin/AttributeController.php:75
  * @route '/admin/attributes'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::update
- * @see app/Http/Controllers/Admin/AttributeController.php:76
+ * @see app/Http/Controllers/Admin/AttributeController.php:92
  * @route '/admin/attributes/{attribute}'
  */
 export const update = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -149,7 +149,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::update
- * @see app/Http/Controllers/Admin/AttributeController.php:76
+ * @see app/Http/Controllers/Admin/AttributeController.php:92
  * @route '/admin/attributes/{attribute}'
  */
 update.url = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ update.url = (args: { attribute: number | { id: number } } | [attribute: number 
 
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::update
- * @see app/Http/Controllers/Admin/AttributeController.php:76
+ * @see app/Http/Controllers/Admin/AttributeController.php:92
  * @route '/admin/attributes/{attribute}'
  */
 update.put = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -192,7 +192,7 @@ update.put = (args: { attribute: number | { id: number } } | [attribute: number 
 
     /**
 * @see \App\Http\Controllers\Admin\AttributeController::update
- * @see app/Http/Controllers/Admin/AttributeController.php:76
+ * @see app/Http/Controllers/Admin/AttributeController.php:92
  * @route '/admin/attributes/{attribute}'
  */
     const updateForm = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ update.put = (args: { attribute: number | { id: number } } | [attribute: number 
 
             /**
 * @see \App\Http\Controllers\Admin\AttributeController::update
- * @see app/Http/Controllers/Admin/AttributeController.php:76
+ * @see app/Http/Controllers/Admin/AttributeController.php:92
  * @route '/admin/attributes/{attribute}'
  */
         updateForm.put = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +223,7 @@ update.put = (args: { attribute: number | { id: number } } | [attribute: number 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::destroy
- * @see app/Http/Controllers/Admin/AttributeController.php:93
+ * @see app/Http/Controllers/Admin/AttributeController.php:109
  * @route '/admin/attributes/{attribute}'
  */
 export const destroy = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +238,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::destroy
- * @see app/Http/Controllers/Admin/AttributeController.php:93
+ * @see app/Http/Controllers/Admin/AttributeController.php:109
  * @route '/admin/attributes/{attribute}'
  */
 destroy.url = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -271,7 +271,7 @@ destroy.url = (args: { attribute: number | { id: number } } | [attribute: number
 
 /**
 * @see \App\Http\Controllers\Admin\AttributeController::destroy
- * @see app/Http/Controllers/Admin/AttributeController.php:93
+ * @see app/Http/Controllers/Admin/AttributeController.php:109
  * @route '/admin/attributes/{attribute}'
  */
 destroy.delete = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +281,7 @@ destroy.delete = (args: { attribute: number | { id: number } } | [attribute: num
 
     /**
 * @see \App\Http\Controllers\Admin\AttributeController::destroy
- * @see app/Http/Controllers/Admin/AttributeController.php:93
+ * @see app/Http/Controllers/Admin/AttributeController.php:109
  * @route '/admin/attributes/{attribute}'
  */
     const destroyForm = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +296,7 @@ destroy.delete = (args: { attribute: number | { id: number } } | [attribute: num
 
             /**
 * @see \App\Http\Controllers\Admin\AttributeController::destroy
- * @see app/Http/Controllers/Admin/AttributeController.php:93
+ * @see app/Http/Controllers/Admin/AttributeController.php:109
  * @route '/admin/attributes/{attribute}'
  */
         destroyForm.delete = (args: { attribute: number | { id: number } } | [attribute: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

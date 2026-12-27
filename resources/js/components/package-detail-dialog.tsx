@@ -1,8 +1,11 @@
 import { router } from '@inertiajs/react';
-import { Boxes, Pencil } from 'lucide-react';
+import { AlertTriangle, Boxes, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { DeleteConfirmDialog } from '@/components/delete-confirm-dialog';
-import { type PackageRow } from '@/components/package-shared';
+import {
+    packageHasDeletedProduct,
+    type PackageRow,
+} from '@/components/package-shared';
 import { formatRupiah, variantLabel } from '@/components/product-shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -44,6 +47,8 @@ export function PackageDetailDialog({
         );
     }
 
+    const hasDeletedProduct = packageHasDeletedProduct(packageRow);
+
     return (
         <Dialog
             open={packageRow !== null}
@@ -60,6 +65,21 @@ export function PackageDetailDialog({
 
                 <div className="min-h-0 flex-1 [scrollbar-width:thin] [scrollbar-color:var(--color-border)_transparent] overflow-y-auto px-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border">
                     <div className="flex flex-col gap-6 py-2 pb-6">
+                        {hasDeletedProduct && (
+                            <div
+                                role="alert"
+                                className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                            >
+                                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                                <p>
+                                    Paket ini memuat produk yang sudah dihapus.
+                                    Perbaiki komposisi paket dengan mengganti
+                                    atau menghapus item tersebut agar paket bisa
+                                    disewakan kembali.
+                                </p>
+                            </div>
+                        )}
+
                         <div className="flex flex-col gap-4 sm:flex-row">
                             {packageRow.image_path ? (
                                 <img
@@ -89,6 +109,15 @@ export function PackageDetailDialog({
                                             ? 'Aktif'
                                             : 'Nonaktif'}
                                     </Badge>
+                                    {hasDeletedProduct && (
+                                        <Badge
+                                            variant="secondary"
+                                            className="gap-1 bg-destructive/10 text-destructive"
+                                        >
+                                            <AlertTriangle className="size-3" />
+                                            Bermasalah
+                                        </Badge>
+                                    )}
                                 </div>
                                 <p className="text-lg font-semibold">
                                     {packageRow.name}
@@ -121,23 +150,31 @@ export function PackageDetailDialog({
                                 </p>
                             ) : (
                                 packageRow.items.map((item) => {
-                                    const stock = item.allow_variant_selection
-                                        ? (item.product?.variants ?? [])
-                                              .filter(
-                                                  (variant) =>
-                                                      variant.is_active,
-                                              )
-                                              .reduce(
-                                                  (total, variant) =>
-                                                      total + variant.stock,
-                                                  0,
-                                              )
-                                        : (item.variant?.stock ?? 0);
+                                    const isDeleted =
+                                        item.is_product_deleted === true;
+                                    const stock = isDeleted
+                                        ? 0
+                                        : item.allow_variant_selection
+                                          ? (item.product?.variants ?? [])
+                                                .filter(
+                                                    (variant) =>
+                                                        variant.is_active,
+                                                )
+                                                .reduce(
+                                                    (total, variant) =>
+                                                        total + variant.stock,
+                                                    0,
+                                                )
+                                          : (item.variant?.stock ?? 0);
 
                                     return (
                                         <div
                                             key={item.id ?? item.product_id}
-                                            className="flex items-center gap-3 rounded-lg border border-border p-3"
+                                            className={
+                                                isDeleted
+                                                    ? 'flex items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3'
+                                                    : 'flex items-center gap-3 rounded-lg border border-border p-3'
+                                            }
                                         >
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate text-sm font-medium">
@@ -147,14 +184,22 @@ export function PackageDetailDialog({
                                                         item.variant?.sku ??
                                                         'Item'}
                                                 </p>
-                                                <p className="truncate text-xs text-muted-foreground">
-                                                    {item.allow_variant_selection
-                                                        ? 'Pelanggan bebas memilih varian'
-                                                        : item.variant
-                                                          ? variantLabel(
-                                                                item.variant,
-                                                            )
-                                                          : '-'}
+                                                <p
+                                                    className={
+                                                        isDeleted
+                                                            ? 'truncate text-xs font-medium text-destructive'
+                                                            : 'truncate text-xs text-muted-foreground'
+                                                    }
+                                                >
+                                                    {isDeleted
+                                                        ? 'Produk sudah dihapus — ganti atau hapus item ini'
+                                                        : item.allow_variant_selection
+                                                          ? 'Pelanggan bebas memilih varian'
+                                                          : item.variant
+                                                            ? variantLabel(
+                                                                  item.variant,
+                                                              )
+                                                            : '-'}
                                                 </p>
                                             </div>
                                             <div className="shrink-0 text-right text-sm">

@@ -48,6 +48,7 @@ type CustomerRow = {
     address: string | null;
     is_verified: boolean;
     is_active: boolean;
+    rentals_count: number;
     created_at: string | null;
     user: {
         id: number;

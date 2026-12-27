@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import {
+    AlertTriangle,
     Boxes,
     ChevronDown,
     ChevronRight,
@@ -12,6 +13,7 @@ import { EmptyState } from '@/components/empty-state';
 import { PackageDetailDialog } from '@/components/package-detail-dialog';
 import { PackageFormDialog } from '@/components/package-form-dialog';
 import {
+    packageHasDeletedProduct,
     type PackageProductOption,
     type PackageRow,
 } from '@/components/package-shared';
@@ -446,7 +448,26 @@ export default function PackagesIndex({
                                                 </div>
                                             </TableCell>
                                             <TableCell className="text-sm">
-                                                {packageRow.items.length} item
+                                                <div className="flex flex-col gap-1">
+                                                    <span>
+                                                        {
+                                                            packageRow.items
+                                                                .length
+                                                        }{' '}
+                                                        item
+                                                    </span>
+                                                    {packageHasDeletedProduct(
+                                                        packageRow,
+                                                    ) && (
+                                                        <Badge
+                                                            variant="secondary"
+                                                            className="w-fit gap-1 bg-destructive/10 text-destructive"
+                                                        >
+                                                            <AlertTriangle className="size-3" />
+                                                            Produk dihapus
+                                                        </Badge>
+                                                    )}
+                                                </div>
                                             </TableCell>
                                             <TableCell className="text-sm">
                                                 {packageRow.available_stock}{' '}
@@ -499,33 +520,38 @@ export default function PackagesIndex({
                                                     <div className="flex flex-col gap-2 py-1">
                                                         {packageRow.items.map(
                                                             (item) => {
+                                                                const isDeleted =
+                                                                    item.is_product_deleted ===
+                                                                    true;
                                                                 const stock =
-                                                                    item.allow_variant_selection
-                                                                        ? (
-                                                                              item
-                                                                                  .product
-                                                                                  ?.variants ??
-                                                                              []
-                                                                          )
-                                                                              .filter(
-                                                                                  (
-                                                                                      variant,
-                                                                                  ) =>
-                                                                                      variant.is_active,
-                                                                              )
-                                                                              .reduce(
-                                                                                  (
-                                                                                      total,
-                                                                                      variant,
-                                                                                  ) =>
-                                                                                      total +
-                                                                                      variant.stock,
-                                                                                  0,
-                                                                              )
-                                                                        : (item
-                                                                              .variant
-                                                                              ?.stock ??
-                                                                          0);
+                                                                    isDeleted
+                                                                        ? 0
+                                                                        : item.allow_variant_selection
+                                                                          ? (
+                                                                                item
+                                                                                    .product
+                                                                                    ?.variants ??
+                                                                                []
+                                                                            )
+                                                                                .filter(
+                                                                                    (
+                                                                                        variant,
+                                                                                    ) =>
+                                                                                        variant.is_active,
+                                                                                )
+                                                                                .reduce(
+                                                                                    (
+                                                                                        total,
+                                                                                        variant,
+                                                                                    ) =>
+                                                                                        total +
+                                                                                        variant.stock,
+                                                                                    0,
+                                                                                )
+                                                                          : (item
+                                                                                .variant
+                                                                                ?.stock ??
+                                                                            0);
 
                                                                 return (
                                                                     <div
@@ -533,7 +559,11 @@ export default function PackagesIndex({
                                                                             item.id ??
                                                                             item.product_id
                                                                         }
-                                                                        className="flex items-center gap-3 rounded-md border border-border bg-muted/40 px-3 py-2"
+                                                                        className={
+                                                                            isDeleted
+                                                                                ? 'flex items-center gap-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2'
+                                                                                : 'flex items-center gap-3 rounded-md border border-border bg-muted/40 px-3 py-2'
+                                                                        }
                                                                     >
                                                                         <div className="min-w-0 flex-1">
                                                                             <p className="truncate text-sm font-medium">
@@ -549,14 +579,22 @@ export default function PackagesIndex({
                                                                                         ?.sku ??
                                                                                     'Item'}
                                                                             </p>
-                                                                            <p className="truncate text-xs text-muted-foreground">
-                                                                                {item.allow_variant_selection
-                                                                                    ? 'Pelanggan bebas memilih varian'
-                                                                                    : item.variant
-                                                                                      ? variantLabel(
-                                                                                            item.variant,
-                                                                                        )
-                                                                                      : '-'}
+                                                                            <p
+                                                                                className={
+                                                                                    isDeleted
+                                                                                        ? 'truncate text-xs font-medium text-destructive'
+                                                                                        : 'truncate text-xs text-muted-foreground'
+                                                                                }
+                                                                            >
+                                                                                {isDeleted
+                                                                                    ? 'Produk sudah dihapus — perbaiki komposisi paket'
+                                                                                    : item.allow_variant_selection
+                                                                                      ? 'Pelanggan bebas memilih varian'
+                                                                                      : item.variant
+                                                                                        ? variantLabel(
+                                                                                              item.variant,
+                                                                                          )
+                                                                                        : '-'}
                                                                             </p>
                                                                         </div>
                                                                         <p className="shrink-0 text-xs text-muted-foreground">

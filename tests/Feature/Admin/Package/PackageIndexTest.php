@@ -101,6 +101,28 @@ test('package availability uses the smallest item stock ratio', function () {
             ->has('packages.data.0.items', 2));
 });
 
+test('packages containing a deleted product are flagged and unavailable', function () {
+    $package = Package::factory()->create();
+    $variant = ProductVariant::factory()->create(['stock' => 5]);
+    $productName = $variant->product->name;
+
+    $package->items()->create([
+        'product_id' => $variant->product_id,
+        'product_variant_id' => $variant->id,
+        'quantity' => 1,
+    ]);
+
+    $variant->product->delete();
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.packages.index'))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('packages.data.0.id', $package->id)
+            ->where('packages.data.0.available_stock', 0)
+            ->where('packages.data.0.items.0.is_product_deleted', true)
+            ->where('packages.data.0.items.0.product.name', $productName));
+});
+
 test('package availability adds up active variants for free selection items', function () {
     $package = Package::factory()->create();
     $product = Product::factory()->create();

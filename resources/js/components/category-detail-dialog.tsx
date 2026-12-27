@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FolderTree } from 'lucide-react';
+import { FolderTree, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -26,6 +26,7 @@ export type CategoryRow = {
     name: string;
     slug: string;
     description: string | null;
+    products_count: number;
     created_at: string | null;
     updated_at: string | null;
 };
@@ -230,24 +231,42 @@ export function CategoryDetailDialog({
                 </form>
 
                 <DialogFooter className="shrink-0 sm:justify-between">
-                    <DeleteConfirmDialog
-                        title={`Hapus kategori ${category.name}?`}
-                        description="Kategori ini akan dihapus dari daftar katalog produk."
-                        processing={deleting}
-                        onConfirm={() => {
-                            router.delete(destroy(category.id).url, {
-                                preserveState: true,
-                                onStart: () => setDeleting(true),
-                                onFinish: () => setDeleting(false),
-                                onSuccess: () => {
-                                    onClose();
-                                    router.reload();
-                                },
-                            });
-                        }}
-                    />
+                    {category.products_count > 0 ? (
+                        <div className="flex flex-col items-start gap-1">
+                            <Button
+                                type="button"
+                                variant="destructiveOutline"
+                                disabled
+                                title="Kategori masih digunakan oleh produk"
+                            >
+                                <Trash2 />
+                                Hapus
+                            </Button>
+                            <p className="max-w-[15rem] text-xs text-muted-foreground">
+                                Kategori tidak dapat dihapus karena masih
+                                digunakan oleh {category.products_count} produk.
+                            </p>
+                        </div>
+                    ) : (
+                        <DeleteConfirmDialog
+                            title={`Hapus kategori ${category.name}?`}
+                            description="Kategori ini akan dihapus dari daftar katalog produk."
+                            processing={deleting}
+                            onConfirm={() => {
+                                router.delete(destroy(category.id).url, {
+                                    preserveState: true,
+                                    onStart: () => setDeleting(true),
+                                    onFinish: () => setDeleting(false),
+                                    onSuccess: () => {
+                                        onClose();
+                                        router.reload();
+                                    },
+                                });
+                            }}
+                        />
+                    )}
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                         <DialogClose asChild>
                             <Button
                                 type="button"

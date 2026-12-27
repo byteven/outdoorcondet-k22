@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Package;
 use App\Models\PackageItem;
+use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Rental;
 use App\Models\RentalItem;
@@ -133,6 +134,10 @@ class AvailabilityService
             return 0;
         }
 
+        if (Product::onlyTrashed()->whereIn('id', $items->pluck('product_id'))->exists()) {
+            return 0;
+        }
+
         $fixedVariantIds = $items
             ->where('allow_variant_selection', false)
             ->pluck('product_variant_id')
@@ -192,6 +197,12 @@ class AvailabilityService
 
         $allItems = $packages->flatMap(fn (Package $package): Collection => $package->items);
 
+        $deletedProductIds = Product::onlyTrashed()
+            ->whereIn('id', $allItems->pluck('product_id')->filter()->unique()->all())
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->flip();
+
         $selectableProductIds = $allItems
             ->where('allow_variant_selection', true)
             ->pluck('product_id')
@@ -224,6 +235,14 @@ class AvailabilityService
         $result = [];
 
         foreach ($packages as $package) {
+            if ($package->items->contains(
+                fn (PackageItem $item): bool => $deletedProductIds->has((int) $item->product_id),
+            )) {
+                $result[$package->id] = 0;
+
+                continue;
+            }
+
             $result[$package->id] = $this->packageAvailabilityFrom(
                 $package->items,
                 $availability,

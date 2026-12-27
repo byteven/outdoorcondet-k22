@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreAttributeRequest;
 use App\Http\Requests\Admin\UpdateAttributeRequest;
 use App\Models\Attribute;
+use App\Models\ProductVariantValue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,6 +37,21 @@ class AttributeController extends Controller
             ->orderBy($sortBy, $sortDir)
             ->paginate($filters['per_page'] ?? 10)
             ->withQueryString();
+
+        $variantCounts = ProductVariantValue::query()
+            ->whereIn('attribute_id', $attributes->getCollection()->pluck('id')->all())
+            ->selectRaw('attribute_id, count(distinct product_variant_id) as aggregate')
+            ->groupBy('attribute_id')
+            ->pluck('aggregate', 'attribute_id');
+
+        $attributes->through(function (Attribute $attribute) use ($variantCounts): Attribute {
+            $attribute->setAttribute(
+                'variants_count',
+                (int) ($variantCounts[$attribute->id] ?? 0),
+            );
+
+            return $attribute;
+        });
 
         $summary = [
             'total' => Attribute::count(),
@@ -93,6 +109,19 @@ class AttributeController extends Controller
     public function destroy(Attribute $attribute): RedirectResponse
     {
         $name = $attribute->name;
+        $variantCount = ProductVariantValue::query()
+            ->where('attribute_id', $attribute->id)
+            ->distinct()
+            ->count('product_variant_id');
+
+        if ($variantCount > 0) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => "Atribut {$name} tidak dapat dihapus karena masih digunakan oleh {$variantCount} varian produk.",
+            ]);
+
+            return back();
+        }
 
         $attribute->delete();
 

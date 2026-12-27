@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -31,6 +32,14 @@ class Attribute extends Model
      * @var list<string>
      */
     protected $hidden = ['active_name'];
+
+    /**
+     * @return HasMany<ProductVariantValue, $this>
+     */
+    public function variantValues(): HasMany
+    {
+        return $this->hasMany(ProductVariantValue::class);
+    }
 
     /**
      * Scope a query to search attributes by name or description.

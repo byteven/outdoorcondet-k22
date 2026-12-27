@@ -71,7 +71,7 @@ class CartService
                 'rentable' => function (MorphTo $morphTo): void {
                     $morphTo->morphWith([
                         ProductVariant::class => [
-                            'product:id,name,slug,is_active',
+                            'product' => fn ($query) => $query->withTrashed(),
                             'product.images:id,product_id,image_path,is_primary',
                             'product.variants:id,product_id,sku,is_active',
                             'product.variants.values:id,product_variant_id,attribute_id,value',
@@ -83,7 +83,9 @@ class CartService
                         Package::class => [
                             'durationPrices:id,package_id,duration_days,price',
                             'items:id,package_id,product_id,product_variant_id,allow_variant_selection,quantity',
-                            'items.product:id,name,is_active',
+                            'items.product' => fn ($query) => $query
+                                ->withTrashed()
+                                ->select(['id', 'name', 'is_active', 'deleted_at']),
                             'items.product.variants' => fn ($query) => $query
                                 ->where('is_active', true)
                                 ->select(['id', 'product_id', 'sku', 'is_active']),
@@ -205,6 +207,7 @@ class CartService
     {
         DB::transaction(function () use ($user, $cartItem, $quantity): void {
             $cartItem = $this->lockedItemFor($user, $cartItem->id);
+            $this->assertItemNotDeleted($cartItem, 'quantity');
 
             if ($quantity < 1) {
                 throw ValidationException::withMessages([
@@ -241,6 +244,7 @@ class CartService
     {
         DB::transaction(function () use ($user, $cartItem, $selectedVariants): void {
             $cartItem = $this->lockedItemFor($user, $cartItem->id);
+            $this->assertItemNotDeleted($cartItem, 'selected_variants');
 
             $package = $cartItem->rentable;
 
@@ -298,6 +302,10 @@ class CartService
             $hasClamped = false;
 
             foreach ($cartItems as $cartItem) {
+                if ($this->isCartItemDeleted($cartItem)) {
+                    continue;
+                }
+
                 $available = $cartItem->rentable === null
                     ? 0
                     : $this->availableStock(
@@ -330,6 +338,7 @@ class CartService
     {
         DB::transaction(function () use ($user, $cartItem, $variantId): void {
             $cartItem = $this->lockedItemFor($user, $cartItem->id);
+            $this->assertItemNotDeleted($cartItem, 'variant_id');
 
             if ($cartItem->rentable_type !== ProductVariant::class) {
                 throw ValidationException::withMessages([
@@ -419,18 +428,20 @@ class CartService
         /** @var ProductVariant $variant */
         $variant = $cartItem->rentable;
         $product = $variant->product;
+        $isDeleted = $product === null || $product->trashed();
 
         return $this->itemPayload(
             $cartItem,
             type: 'alat',
             name: $product?->name ?? $variant->sku,
             sku: $variant->sku,
-            slug: $product?->slug,
-            image: $this->primaryImagePath($product),
+            slug: $isDeleted ? null : $product?->slug,
+            image: $isDeleted ? null : $this->primaryImagePath($product),
             depositPerUnit: (float) $variant->deposit_per_unit,
-            isRentable: $variant->is_active && ($product?->is_active ?? false),
-            productId: $variant->product?->id,
-            variantOptions: $this->variantOptionsPayload($variant, $cartItem),
+            isRentable: ! $isDeleted && $variant->is_active && ($product?->is_active ?? false),
+            productId: $variant->product_id,
+            variantOptions: $isDeleted ? [] : $this->variantOptionsPayload($variant, $cartItem),
+            isDeleted: $isDeleted,
         );
     }
 
@@ -493,6 +504,7 @@ class CartService
     {
         /** @var Package $package */
         $package = $cartItem->rentable;
+        $hasDeletedProduct = $package->hasDeletedProduct();
 
         $selections = $this->resolvePackageSelections(
             $package,
@@ -507,7 +519,8 @@ class CartService
             slug: $package->slug,
             image: $package->image_path,
             depositPerUnit: (float) $package->deposit_per_package,
-            isRentable: $package->is_active,
+            isRentable: $package->is_active && ! $hasDeletedProduct,
+            hasDeletedProduct: $hasDeletedProduct,
         );
 
         // Stok mentah seluruh varian yang relevan: varian tetap milik item
@@ -600,17 +613,23 @@ class CartService
         bool $isRentable,
         ?int $productId = null,
         array $variantOptions = [],
+        bool $isDeleted = false,
+        bool $hasDeletedProduct = false,
     ): array {
         $pickupDate = $cartItem->pickup_date;
         $returnDate = $cartItem->return_date;
         $totalDays = $this->pricing->totalDays($pickupDate, $returnDate);
         $quantity = $cartItem->quantity;
+        $isUnavailableBecauseDeleted = $isDeleted || $hasDeletedProduct;
 
         $available = $isRentable
             ? $this->availableStock($cartItem->rentable, $pickupDate, $returnDate)
             : 0;
 
-        $unitPrice = $this->unitPrice($cartItem, $totalDays);
+        $unitPrice = $isUnavailableBecauseDeleted
+            ? null
+            : $this->unitPrice($cartItem, $totalDays);
+        $depositPerUnit = $isUnavailableBecauseDeleted ? 0.0 : $depositPerUnit;
 
         return [
             'id' => $cartItem->id,
@@ -627,6 +646,8 @@ class CartService
             'available' => $available,
             'is_out_of_stock' => $quantity > $available,
             'is_rentable' => $isRentable,
+            'is_deleted' => $isDeleted,
+            'has_deleted_product' => $hasDeletedProduct,
             'total_days' => $totalDays,
             'pickup_date' => $pickupDate->format('Y-m-d'),
             'return_date' => $returnDate->format('Y-m-d'),
@@ -644,10 +665,12 @@ class CartService
      */
     private function orphanPayload(CartItem $cartItem): array
     {
+        $isPackage = $cartItem->rentable_type === Package::class;
+
         return [
             'id' => $cartItem->id,
-            'type' => 'alat',
-            'name' => 'Produk tidak tersedia',
+            'type' => $isPackage ? 'bundle' : 'alat',
+            'name' => $isPackage ? 'Paket tidak tersedia' : 'Produk tidak tersedia',
             'sku' => null,
             'slug' => null,
             'image' => null,
@@ -659,6 +682,8 @@ class CartService
             'available' => 0,
             'is_out_of_stock' => true,
             'is_rentable' => false,
+            'is_deleted' => true,
+            'has_deleted_product' => false,
             'total_days' => $this->pricing->totalDays($cartItem->pickup_date, $cartItem->return_date),
             'pickup_date' => $cartItem->pickup_date->format('Y-m-d'),
             'return_date' => $cartItem->return_date->format('Y-m-d'),
@@ -787,7 +812,7 @@ class CartService
 
         $isActive = $rentable instanceof ProductVariant
             ? $rentable->is_active && $rentable->product?->is_active
-            : $rentable->is_active;
+            : $rentable->is_active && ! $rentable->hasDeletedProduct();
 
         if (! $isActive) {
             throw ValidationException::withMessages([
@@ -796,6 +821,44 @@ class CartService
         }
 
         return $rentable;
+    }
+
+    /**
+     * Item dianggap terhapus bila paket/varian hilang atau produknya sudah
+     * di-soft-delete. Item seperti ini tidak boleh diubah, hanya dihapus.
+     */
+    private function isCartItemDeleted(CartItem $cartItem): bool
+    {
+        $rentable = $cartItem->rentable;
+
+        if ($rentable === null) {
+            return true;
+        }
+
+        if ($rentable instanceof ProductVariant) {
+            $product = $rentable->product;
+
+            return $product === null || $product->trashed();
+        }
+
+        $rentable->loadMissing('items.product');
+
+        return $rentable->hasDeletedProduct();
+    }
+
+    private function assertItemNotDeleted(CartItem $cartItem, string $field): void
+    {
+        if (! $this->isCartItemDeleted($cartItem)) {
+            return;
+        }
+
+        $message = match ($field) {
+            'selected_variants' => 'Paket ini sudah tidak tersedia karena produknya dihapus. Hapus item dari keranjang.',
+            'variant_id' => 'Produk item ini sudah dihapus. Hapus item dari keranjang.',
+            default => 'Item ini sudah dihapus dari katalog. Hapus item dari keranjang.',
+        };
+
+        throw ValidationException::withMessages([$field => $message]);
     }
 
     private function parseDate(string $value, string $field): CarbonImmutable

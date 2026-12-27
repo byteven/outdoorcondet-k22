@@ -37,7 +37,9 @@ class PackageController extends Controller
         $packages = Package::query()
             ->with([
                 'items:id,package_id,product_id,product_variant_id,allow_variant_selection,quantity',
-                'items.product:id,name',
+                'items.product' => fn ($query) => $query
+                    ->withTrashed()
+                    ->select(['id', 'name', 'deleted_at']),
                 'items.product.variants:id,product_id,stock,is_active',
                 'items.variant:id,product_id,sku,stock',
                 'items.variant.product:id,name',
@@ -55,6 +57,9 @@ class PackageController extends Controller
             ->orderBy($sortBy, $sortDir)
             ->paginate($filters['per_page'] ?? 10)
             ->through(function (Package $package): Package {
+                $package->items->each(function ($item): void {
+                    $item->setAttribute('is_product_deleted', $item->isProductDeleted());
+                });
                 $package->setAttribute('available_stock', $package->availableStock());
 
                 return $package;

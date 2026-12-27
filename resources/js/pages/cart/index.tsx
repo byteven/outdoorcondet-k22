@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from "@inertiajs/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
+    AlertTriangleIcon,
     ArrowRightIcon,
     CalendarCheckIcon,
     CalendarXIcon,
@@ -87,6 +88,8 @@ type CartItemPayload = {
     variant_available?: Record<string, number>;
     items?: CartItemPackageItem[];
     is_rentable: boolean;
+    is_deleted: boolean;
+    has_deleted_product: boolean;
     total_days: number;
     pickup_date: string;
     return_date: string;
@@ -106,6 +109,10 @@ type CartPayload = {
     summary: CartSummary;
     count: number;
 };
+
+function isDeletedCartItem(item: CartItemPayload): boolean {
+    return item.is_deleted || item.has_deleted_product;
+}
 
 type PaymentType = "full" | "down_payment";
 
@@ -129,10 +136,15 @@ export default function CartPage({ cart }: Props) {
         serverReturnDate: serverReturnKey,
     });
 
+    const hasDeletedItems = items.some(isDeletedCartItem);
+
     const allItemsReady =
         items.length > 0 &&
         items.every(
-            (item) => item.is_rentable && !item.is_out_of_stock
+            (item) =>
+                !isDeletedCartItem(item) &&
+                item.is_rentable &&
+                !item.is_out_of_stock
         );
 
     const checkoutDisabled =
@@ -333,6 +345,22 @@ export default function CartPage({ cart }: Props) {
                                         onSearch={handleRangeChange}
                                     />
 
+                                    {hasDeletedItems && (
+                                        <div
+                                            role="alert"
+                                            className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                                        >
+                                            <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
+                                            <p>
+                                                Ada item di keranjang yang
+                                                sudah dihapus dari katalog. Item
+                                                tersebut tidak dihitung ke total;
+                                                hapus item untuk melanjutkan
+                                                checkout.
+                                            </p>
+                                        </div>
+                                    )}
+
                                     <CartItemList
                                         items={items}
                                         busyItemId={busyItemId}
@@ -352,6 +380,7 @@ export default function CartPage({ cart }: Props) {
                                     depositAmount={depositAmount}
                                     downPaymentAmount={downPaymentAmount}
                                     allItemsReady={allItemsReady}
+                                    hasDeletedItems={hasDeletedItems}
                                     hasItems={hasItems}
                                     checkoutDisabled={checkoutDisabled}
                                     isCheckingOut={isCheckingOut}
@@ -384,6 +413,7 @@ type CheckoutSummaryCardProps = {
     depositAmount: number;
     downPaymentAmount: number;
     allItemsReady: boolean;
+    hasDeletedItems: boolean;
     hasItems: boolean;
     checkoutDisabled: boolean;
     isCheckingOut: boolean;
@@ -398,6 +428,7 @@ function CheckoutSummaryCard({
     depositAmount,
     downPaymentAmount,
     allItemsReady,
+    hasDeletedItems,
     hasItems,
     checkoutDisabled,
     isCheckingOut,
@@ -474,8 +505,9 @@ function CheckoutSummaryCard({
 
                     {!allItemsReady && hasItems && (
                         <p className="mt-2 text-center text-xs text-destructive">
-                            Tidak bisa checkout: ada item yang tidak tersedia untuk
-                            tanggal ini.
+                            {hasDeletedItems
+                                ? "Tidak bisa checkout: hapus item yang sudah dihapus dari katalog terlebih dahulu."
+                                : "Tidak bisa checkout: ada item yang tidak tersedia untuk tanggal ini."}
                         </p>
                     )}
                 </div>
@@ -734,6 +766,8 @@ function CartItemVariantRow({
     onPackageVariantChange,
     onRemove,
 }: CartItemVariantRowProps) {
+    const isDeleted = isDeletedCartItem(item);
+
     return (
         <div
             className={cn(
@@ -744,6 +778,12 @@ function CartItemVariantRow({
             {/* Row 1: varian + stok (kiri) | stepper + hapus (kanan) */}
             <div className="flex items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-col items-start gap-1.5">
+                    {isDeleted && (
+                        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive">
+                            <AlertTriangleIcon className="size-3 shrink-0" />
+                            Item dihapus
+                        </span>
+                    )}
 
                     <CartItemVariant
                         item={item}
@@ -791,12 +831,25 @@ function CartItemVariantRow({
 
             {/* Row 3: satu-satunya garis. Deposit kiri, harga sewa kanan */}
             <div className="flex items-baseline justify-between gap-3 border-t border-border/60 pt-3">
-                <p className="text-xs text-muted-foreground">
-                    Deposit {formatRupiah(item.deposit_subtotal)}
-                </p>
-                <p className="text-sm font-semibold text-foreground">
-                    {formatRupiah(item.rental_subtotal)}
-                </p>
+                {isDeleted ? (
+                    <>
+                        <p className="text-xs text-destructive">
+                            Tidak dihitung ke total
+                        </p>
+                        <p className="text-sm font-semibold text-muted-foreground">
+                            Item dihapus
+                        </p>
+                    </>
+                ) : (
+                    <>
+                        <p className="text-xs text-muted-foreground">
+                            Deposit {formatRupiah(item.deposit_subtotal)}
+                        </p>
+                        <p className="text-sm font-semibold text-foreground">
+                            {formatRupiah(item.rental_subtotal)}
+                        </p>
+                    </>
+                )}
             </div>
         </div>
     );
@@ -846,7 +899,7 @@ function PackageVariantSelectors({
                                     ? String(sub.variant_id)
                                     : undefined
                             }
-                            disabled={busy}
+                            disabled={busy || !item.is_rentable}
                             onValueChange={(value) => {
                                 const variantId = Number(value);
 
@@ -1011,6 +1064,17 @@ function CartItemStock({
     item: CartItemPayload;
     allItems: CartItemPayload[];
 }) {
+    if (isDeletedCartItem(item)) {
+        return (
+            <p className="flex items-center gap-1.5 text-xs font-medium text-destructive">
+                <AlertTriangleIcon className="size-3.5 shrink-0" />
+                {item.has_deleted_product && !item.is_deleted
+                    ? "Paket memuat produk yang sudah dihapus — hapus item ini"
+                    : "Produk sudah dihapus dari katalog — hapus item ini"}
+            </p>
+        );
+    }
+
     if (!item.is_rentable) {
         return (
             <p className="flex items-center gap-1.5 text-xs text-destructive">

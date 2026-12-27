@@ -80,6 +80,26 @@ test('admins can store a package with items, durations, and an image', function 
     Storage::disk('public')->assertExists($package->image_path);
 });
 
+test('storing a package rejects a soft-deleted product', function () {
+    $variant = ProductVariant::factory()->create(['stock' => 5]);
+    $variant->product->delete();
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.packages.store'), validPackagePayload([
+            'items' => [
+                [
+                    'product_id' => $variant->product_id,
+                    'allow_variant_selection' => false,
+                    'product_variant_id' => $variant->id,
+                    'quantity' => 1,
+                ],
+            ],
+        ]))
+        ->assertSessionHasErrors(['items.0.product_id']);
+
+    expect(Package::count())->toBe(0);
+});
+
 test('package slug is automatically generated from name when empty', function () {
     $this->actingAs($this->admin)
         ->post(route('admin.packages.store'), validPackagePayload([

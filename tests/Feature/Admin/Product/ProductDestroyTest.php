@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Package;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -38,6 +39,25 @@ test('admins can soft delete a product with its variants', function () {
     expect(Product::find($product->id))->toBeNull()
         ->and(Product::withTrashed()->find($product->id))->not->toBeNull()
         ->and(Product::withTrashed()->find($product->id)->name)->toBe('Tenda Hapus');
+});
+
+test('admins can delete a product that is still used by a package', function () {
+    $variant = ProductVariant::factory()->create();
+    $package = Package::factory()->create();
+    $package->items()->create([
+        'product_id' => $variant->product_id,
+        'product_variant_id' => $variant->id,
+        'quantity' => 1,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->delete(route('admin.products.destroy', $variant->product_id))
+        ->assertRedirect()
+        ->assertSessionHas('inertia.flash_data.toast.type', 'success');
+
+    expect(Product::find($variant->product_id))->toBeNull()
+        ->and(Package::find($package->id))->not->toBeNull()
+        ->and($package->items()->count())->toBe(1);
 });
 
 test('deleting a product removes its stored images', function () {

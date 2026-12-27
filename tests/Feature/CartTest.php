@@ -722,6 +722,108 @@ test('another user package cart row is not reachable for variant selection', fun
     ])->assertNotFound();
 });
 
+test('cart page marks a variant whose product was deleted and excludes it from totals', function () {
+    $customer = User::factory()->create(['role' => UserRole::Customer]);
+    $this->actingAs($customer);
+
+    $variant = createVariant(rentalPricePerDay: 20000, depositPerUnit: 50000);
+    CartItem::factory()->create([
+        'user_id' => $customer->id,
+        'rentable_type' => ProductVariant::class,
+        'rentable_id' => $variant->id,
+        'quantity' => 2,
+        'pickup_date' => '2026-11-01',
+        'return_date' => '2026-11-03',
+    ]);
+
+    $variant->product->delete();
+
+    $this->get(route('cart.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('cart/index')
+            ->where('cart.count', 1)
+            ->has('cart.items', 1)
+            ->where('cart.items.0.is_deleted', true)
+            ->where('cart.items.0.has_deleted_product', false)
+            ->where('cart.items.0.is_rentable', false)
+            ->where('cart.items.0.rental_subtotal', 0)
+            ->where('cart.items.0.deposit_subtotal', 0)
+            ->where('cart.summary.rental_amount', 0)
+            ->where('cart.summary.deposit_amount', 0)
+            ->where('cart.summary.grand_total', 0));
+});
+
+test('cart page marks a package containing a deleted product as unavailable', function () {
+    $customer = User::factory()->create(['role' => UserRole::Customer]);
+    $this->actingAs($customer);
+
+    $category = Category::factory()->create();
+    $product = Product::factory()->create(['category_id' => $category->id]);
+    $variant = ProductVariant::factory()->create([
+        'product_id' => $product->id,
+        'stock' => 5,
+        'rental_price_per_day' => 20000,
+        'deposit_per_unit' => 50000,
+    ]);
+
+    $package = Package::factory()->create();
+    $package->items()->create([
+        'package_id' => $package->id,
+        'product_id' => $product->id,
+        'product_variant_id' => $variant->id,
+        'allow_variant_selection' => false,
+        'quantity' => 1,
+    ]);
+
+    CartItem::factory()->create([
+        'user_id' => $customer->id,
+        'rentable_type' => Package::class,
+        'rentable_id' => $package->id,
+        'quantity' => 1,
+        'pickup_date' => '2026-11-01',
+        'return_date' => '2026-11-03',
+    ]);
+
+    $product->delete();
+
+    $this->get(route('cart.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('cart/index')
+            ->has('cart.items', 1)
+            ->where('cart.items.0.type', 'bundle')
+            ->where('cart.items.0.is_deleted', false)
+            ->where('cart.items.0.has_deleted_product', true)
+            ->where('cart.items.0.is_rentable', false)
+            ->where('cart.summary.rental_amount', 0)
+            ->where('cart.summary.deposit_amount', 0)
+            ->where('cart.summary.grand_total', 0));
+});
+
+test('updating a cart item whose product was deleted is rejected', function () {
+    $customer = User::factory()->create(['role' => UserRole::Customer]);
+    $this->actingAs($customer);
+
+    $variant = createVariant();
+    $item = CartItem::factory()->create([
+        'user_id' => $customer->id,
+        'rentable_type' => ProductVariant::class,
+        'rentable_id' => $variant->id,
+        'quantity' => 1,
+        'pickup_date' => '2026-11-01',
+        'return_date' => '2026-11-03',
+    ]);
+
+    $variant->product->delete();
+
+    $this->patch(route('cart.update', ['cartItem' => $item->id]), ['quantity' => 2])
+        ->assertRedirect()
+        ->assertSessionHasErrors(['quantity']);
+
+    expect($item->fresh()->quantity)->toBe(1);
+});
+
 // -------------------------------------------------------------------------
 // Helpers
 // -------------------------------------------------------------------------

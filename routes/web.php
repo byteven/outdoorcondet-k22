@@ -43,6 +43,7 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('dashboard', '/admin/dashboard');
 
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
+        Route::redirect('/', '/admin/dashboard')->name('index');
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');

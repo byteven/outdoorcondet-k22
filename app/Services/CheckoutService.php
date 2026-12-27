@@ -85,7 +85,8 @@ class CheckoutService
                 ->where('user_id', $user->id)
                 ->with([
                     'rentable' => fn (MorphTo $morphTo) => $morphTo->morphWith([
-                        Package::class => ['items'],
+                        ProductVariant::class => ['product'],
+                        Package::class => ['items.product'],
                     ]),
                 ])
                 ->lockForUpdate()
@@ -96,6 +97,8 @@ class CheckoutService
                     'cart' => 'Keranjang kosong. Tambah item sebelum checkout.',
                 ]);
             }
+
+            $this->assertCartItemsNotDeleted($cartItems);
 
             $pickupDate = $cartItems->first()->pickup_date;
             $returnDate = $cartItems->first()->return_date;
@@ -112,7 +115,7 @@ class CheckoutService
 
                 if ($rentable === null) {
                     throw ValidationException::withMessages([
-                        'cart' => 'Salah satu item di keranjang sudah tidak tersedia.',
+                        'cart' => 'Ada item di keranjang yang sudah dihapus oleh admin. Hapus item tersebut dari keranjang untuk melanjutkan checkout.',
                     ]);
                 }
 
@@ -294,6 +297,31 @@ class CheckoutService
                     'updated_at' => $now,
                 ]);
         });
+    }
+
+    /**
+     * Tolak checkout bila ada item yang rentable-nya sudah dihapus atau
+     * paketnya memuat produk yang sudah di-soft-delete.
+     *
+     * @param  Collection<int, CartItem>  $cartItems
+     */
+    private function assertCartItemsNotDeleted(Collection $cartItems): void
+    {
+        foreach ($cartItems as $cartItem) {
+            $rentable = $cartItem->rentable;
+
+            $deleted = $rentable === null
+                || ($rentable instanceof ProductVariant && $rentable->product === null)
+                || ($rentable instanceof Package && $rentable->items->contains(
+                    fn ($packageItem): bool => $packageItem->product === null,
+                ));
+
+            if ($deleted) {
+                throw ValidationException::withMessages([
+                    'cart' => 'Ada item di keranjang yang sudah dihapus oleh admin. Hapus item tersebut dari keranjang untuk melanjutkan checkout.',
+                ]);
+            }
+        }
     }
 
     /**

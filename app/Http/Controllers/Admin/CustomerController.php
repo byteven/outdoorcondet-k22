@@ -47,6 +47,7 @@ class CustomerController extends Controller
                     ->join('users', 'users.id', '=', 'customers.user_id'),
             )
             ->with(['user:id,name,email'])
+            ->withCount('rentals')
             ->when(
                 $filters['search'] ?? null,
                 fn ($query, string $search) => $query->search($search),
@@ -196,6 +197,15 @@ class CustomerController extends Controller
     public function destroy(Customer $customer): RedirectResponse
     {
         $name = $customer->user->name;
+
+        if ($customer->rentals()->exists()) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => "Pelanggan {$name} tidak dapat dihapus karena masih memiliki riwayat rental.",
+            ]);
+
+            return back();
+        }
 
         DB::transaction(function () use ($customer): void {
             $customer->update(['is_active' => false]);

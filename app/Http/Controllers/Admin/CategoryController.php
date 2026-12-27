@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreCategoryRequest;
 use App\Http\Requests\Admin\UpdateCategoryRequest;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -29,6 +30,7 @@ class CategoryController extends Controller
         $sortDir = $filters['sort_dir'] ?? 'desc';
 
         $categories = Category::query()
+            ->withCount('products')
             ->when(
                 $filters['search'] ?? null,
                 fn ($query, string $search) => $query->search($search),
@@ -93,6 +95,18 @@ class CategoryController extends Controller
     public function destroy(Category $category): RedirectResponse
     {
         $name = $category->name;
+        $productCount = Product::query()
+            ->where('category_id', $category->id)
+            ->count();
+
+        if ($productCount > 0) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => "Kategori {$name} tidak dapat dihapus karena masih digunakan oleh {$productCount} produk.",
+            ]);
+
+            return back();
+        }
 
         $category->delete();
 

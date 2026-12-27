@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { FormattedNumberInput } from '@/components/ui/formatted-number-input';
@@ -117,6 +117,32 @@ export function PackageFormDialog({
         append: appendDuration,
         remove: removeDuration,
     } = useFieldArray({ control, name: 'duration_prices' });
+
+    const watchedItems = watch('items') ?? [];
+    const hasInvalidComposition = watchedItems.some((item) => {
+        if (!item || !item.product_id) {
+            return false;
+        }
+
+        const product = products.find(
+            (candidate) => candidate.id === item.product_id,
+        );
+
+        if (!product) {
+            return true;
+        }
+
+        if (
+            !item.allow_variant_selection &&
+            item.product_variant_id !== null
+        ) {
+            return !product.variants.some(
+                (variant) => variant.id === item.product_variant_id,
+            );
+        }
+
+        return false;
+    });
 
     const imagePreview = useMemo(
         () => (imageFile ? URL.createObjectURL(imageFile) : null),
@@ -514,6 +540,20 @@ export function PackageFormDialog({
                                 </p>
                             </div>
 
+                            {hasInvalidComposition && (
+                                <div
+                                    role="alert"
+                                    className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                                >
+                                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                                    <p>
+                                        Paket memuat produk atau varian yang
+                                        sudah dihapus. Ganti atau hapus item
+                                        tersebut sebelum menyimpan perubahan.
+                                    </p>
+                                </div>
+                            )}
+
                             {itemFields.map((field, i) => {
                                 const productId = watch(
                                     `items.${i}.product_id`,
@@ -531,6 +571,19 @@ export function PackageFormDialog({
                                     selectedProduct?.variants.find(
                                         (variant) => variant.id === variantId,
                                     );
+                                const isProductDeleted =
+                                    productId > 0 && !selectedProduct;
+                                const deletedProductName = isProductDeleted
+                                    ? (packageRow?.items.find(
+                                          (item) =>
+                                              item.product_id === productId,
+                                      )?.product?.name ?? 'Produk')
+                                    : null;
+                                const isVariantMissing =
+                                    !allowSelection &&
+                                    selectedProduct !== undefined &&
+                                    variantId !== null &&
+                                    !selectedVariant;
                                 const activeStock =
                                     selectedProduct?.variants
                                         .filter(
@@ -608,6 +661,19 @@ export function PackageFormDialog({
                                                         <SelectValue placeholder="Pilih produk" />
                                                     </SelectTrigger>
                                                     <SelectContent>
+                                                        {isProductDeleted && (
+                                                            <SelectItem
+                                                                value={String(
+                                                                    productId,
+                                                                )}
+                                                                disabled
+                                                            >
+                                                                {
+                                                                    deletedProductName
+                                                                }{' '}
+                                                                (sudah dihapus)
+                                                            </SelectItem>
+                                                        )}
                                                         {products.map(
                                                             (product) => (
                                                                 <SelectItem
@@ -636,6 +702,14 @@ export function PackageFormDialog({
                                                         ]
                                                     }
                                                 />
+                                                {isProductDeleted && (
+                                                    <p className="flex items-center gap-1 text-xs text-destructive">
+                                                        <AlertTriangle className="size-3.5 shrink-0" />
+                                                        Produk sudah dihapus.
+                                                        Pilih produk pengganti
+                                                        atau hapus item ini.
+                                                    </p>
+                                                )}
                                             </div>
                                             <div className="grid gap-1">
                                                 <Label className="text-xs">
@@ -790,6 +864,13 @@ export function PackageFormDialog({
                                                         ]
                                                     }
                                                 />
+                                                {isVariantMissing && (
+                                                    <p className="flex items-center gap-1 text-xs text-destructive">
+                                                        <AlertTriangle className="size-3.5 shrink-0" />
+                                                        Varian sudah dihapus.
+                                                        Pilih varian lain.
+                                                    </p>
+                                                )}
                                             </div>
                                         )}
 
@@ -1062,7 +1143,10 @@ export function PackageFormDialog({
                                 key="package-next"
                                 type="button"
                                 onClick={nextStep}
-                                disabled={processing}
+                                disabled={
+                                    processing ||
+                                    (step === 1 && hasInvalidComposition)
+                                }
                             >
                                 Lanjut
                             </Button>
@@ -1071,7 +1155,7 @@ export function PackageFormDialog({
                                 key="package-submit"
                                 type="submit"
                                 form="package-form"
-                                disabled={processing}
+                                disabled={processing || hasInvalidComposition}
                             >
                                 {processing ? (
                                     <Spinner className="size-4" />

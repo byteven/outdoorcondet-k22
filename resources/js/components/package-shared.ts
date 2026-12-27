@@ -22,9 +22,11 @@ export type PackageItemRow = {
     allow_variant_selection: boolean;
     product_variant_id: number | null;
     quantity: number;
+    is_product_deleted?: boolean;
     product?: {
         id: number;
         name: string;
+        deleted_at?: string | null;
         variants?: { id: number; stock: number; is_active: boolean }[];
     } | null;
     variant?: PackageVariantOption | null;
@@ -51,6 +53,12 @@ export type PackageRow = {
     created_at: string | null;
     updated_at: string | null;
 };
+
+export function packageHasDeletedProduct(
+    packageRow: Pick<PackageRow, 'items'>,
+): boolean {
+    return packageRow.items.some((item) => item.is_product_deleted === true);
+}
 
 const packageItemSchema = z
     .object({

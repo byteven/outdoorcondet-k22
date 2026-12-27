@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { DeleteConfirmDialog } from '@/components/delete-confirm-dialog';
@@ -33,6 +33,7 @@ export type ProfileCustomer = {
     address: string | null;
     is_verified: boolean;
     is_active: boolean;
+    rentals_count: number;
     created_at: string | null;
     user: {
         id: number;
@@ -544,22 +545,41 @@ export function CustomerProfileDialog({
                     </div>
                 </div>
                 <DialogFooter className="shrink-0 sm:justify-between text-truncate">
-                    <DeleteConfirmDialog
-                        title={`Hapus ${customer.user.name}?`}
-                        description="Akun pelanggan akan dinonaktifkan dan dihapus dari daftar."
-                        processing={deleting}
-                        onConfirm={() => {
-                            router.delete(destroy(customer.id).url, {
-                                preserveState: true,
-                                onStart: () => setDeleting(true),
-                                onFinish: () => setDeleting(false),
-                                onSuccess: () => {
-                                    router.reload();
-                                },
-                            });
-                        }}
-                    />
-                    <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                    {customer.rentals_count > 0 ? (
+                        <div className="flex flex-col items-start gap-1">
+                            <Button
+                                type="button"
+                                variant="destructiveOutline"
+                                disabled
+                                title="Pelanggan masih memiliki riwayat rental"
+                            >
+                                <Trash2 />
+                                Hapus
+                            </Button>
+                            <p className="max-w-[16rem] text-xs text-muted-foreground">
+                                Pelanggan tidak dapat dihapus karena masih
+                                memiliki {customer.rentals_count} riwayat
+                                rental.
+                            </p>
+                        </div>
+                    ) : (
+                        <DeleteConfirmDialog
+                            title={`Hapus ${customer.user.name}?`}
+                            description="Akun pelanggan akan dinonaktifkan dan dihapus dari daftar."
+                            processing={deleting}
+                            onConfirm={() => {
+                                router.delete(destroy(customer.id).url, {
+                                    preserveState: true,
+                                    onStart: () => setDeleting(true),
+                                    onFinish: () => setDeleting(false),
+                                    onSuccess: () => {
+                                        router.reload();
+                                    },
+                                });
+                            }}
+                        />
+                    )}
+                    <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
                         <Button
                             type="button"
                             variant="outline"

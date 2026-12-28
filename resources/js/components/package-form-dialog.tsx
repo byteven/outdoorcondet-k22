@@ -7,6 +7,9 @@ import { FormattedNumberInput } from '@/components/ui/formatted-number-input';
 import { FormStepper } from '@/components/form-stepper';
 import InputError from '@/components/input-error';
 import {
+    calculatePackagePriceBreakdown,
+    formatPriceRange,
+    getPackagePriceComparison,
     packageFormSchema,
     packageVariantLabel,
     type PackageFormData,
@@ -86,6 +89,7 @@ export function PackageFormDialog({
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imageError, setImageError] = useState<string | null>(null);
     const [removeImage, setRemoveImage] = useState(false);
+    const [followOriginalPrice, setFollowOriginalPrice] = useState(true);
     const serverErrors =
         (usePage().props.errors?.packageForm ?? {}) as Record<string, string>;
 
@@ -119,6 +123,15 @@ export function PackageFormDialog({
     } = useFieldArray({ control, name: 'duration_prices' });
 
     const watchedItems = watch('items') ?? [];
+    const watchedDailyPrice = watch('daily_price');
+    const priceBreakdown = calculatePackagePriceBreakdown(
+        watchedItems,
+        products,
+    );
+    const priceComparison = getPackagePriceComparison(
+        watchedDailyPrice,
+        priceBreakdown,
+    );
     const hasInvalidComposition = watchedItems.some((item) => {
         if (!item || !item.product_id) {
             return false;
@@ -189,7 +202,26 @@ export function PackageFormDialog({
         setImageFile(null);
         setImageError(null);
         setRemoveImage(false);
+        setFollowOriginalPrice(packageRow === null);
     }, [open, packageRow, reset]);
+
+    useEffect(() => {
+        if (
+            !open ||
+            !followOriginalPrice ||
+            !priceBreakdown.hasAvailableItems
+        ) {
+            return;
+        }
+
+        setValue('daily_price', priceBreakdown.min, { shouldDirty: true });
+    }, [
+        open,
+        followOriginalPrice,
+        priceBreakdown.hasAvailableItems,
+        priceBreakdown.min,
+        setValue,
+    ]);
 
     const setOpen = (next: boolean) => {
         if (!isControlled) {
@@ -943,14 +975,126 @@ export function PackageFormDialog({
 
                     {step === 2 && (
                         <div className="flex flex-col gap-6 py-2 pb-6">
+                            <div className="flex flex-col gap-2 rounded-lg border border-border p-4">
+                                <div>
+                                    <p className="text-sm font-semibold">
+                                        Rincian harga asli per hari
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Penjumlahan harga sewa harian item
+                                        sesuai harga varian saat ini.
+                                    </p>
+                                </div>
+
+                                {priceBreakdown.lines.length === 0 ? (
+                                    <p className="text-sm text-muted-foreground">
+                                        Belum ada item paket.
+                                    </p>
+                                ) : (
+                                    <div className="flex flex-col gap-1.5">
+                                        {priceBreakdown.lines.map(
+                                            (line, index) => (
+                                                <div
+                                                    key={index}
+                                                    className="flex items-start justify-between gap-3 text-sm"
+                                                >
+                                                    <span className="min-w-0 flex-1 text-muted-foreground">
+                                                        {line.label}
+                                                    </span>
+                                                    <span className="shrink-0 text-right">
+                                                        {line.isAvailable ? (
+                                                            <>
+                                                                {formatPriceRange(
+                                                                    line.unitMin,
+                                                                    line.unitMax,
+                                                                )}{' '}
+                                                                ×{' '}
+                                                                {line.quantity}{' '}
+                                                                ={' '}
+                                                                <span className="font-medium text-foreground">
+                                                                    {formatPriceRange(
+                                                                        line.subtotalMin,
+                                                                        line.subtotalMax,
+                                                                    )}
+                                                                </span>
+                                                            </>
+                                                        ) : (
+                                                            <span className="text-destructive">
+                                                                Harga tidak
+                                                                tersedia
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            ),
+                                        )}
+                                        <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-2 text-sm">
+                                            <span className="font-medium">
+                                                Harga asli per hari
+                                            </span>
+                                            <span className="font-semibold">
+                                                {priceBreakdown.hasAvailableItems
+                                                    ? formatPriceRange(
+                                                          priceBreakdown.min,
+                                                          priceBreakdown.max,
+                                                      )
+                                                    : '-'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {priceBreakdown.hasUnavailableItems && (
+                                    <p className="text-xs text-destructive">
+                                        Sebagian item tidak memiliki harga
+                                        varian yang tersedia.
+                                    </p>
+                                )}
+                                {priceBreakdown.isVariable &&
+                                    priceBreakdown.hasAvailableItems && (
+                                        <p className="text-xs text-muted-foreground">
+                                            Rentang terjadi karena item bebas
+                                            pilih varian memiliki harga
+                                            berbeda.
+                                        </p>
+                                    )}
+                            </div>
+
                             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="package-daily-price">
-                                        Harga 1 hari (Rp){' '}
-                                        <span className="text-destructive">
-                                            *
-                                        </span>
-                                    </Label>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <Label htmlFor="package-daily-price">
+                                            Harga 1 hari (Rp){' '}
+                                            <span className="text-destructive">
+                                                *
+                                            </span>
+                                        </Label>
+                                        {priceBreakdown.hasAvailableItems &&
+                                            (!followOriginalPrice ||
+                                                Number(watchedDailyPrice) !==
+                                                    priceBreakdown.min) && (
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => {
+                                                        setFollowOriginalPrice(
+                                                            true,
+                                                        );
+                                                        setValue(
+                                                            'daily_price',
+                                                            priceBreakdown.min,
+                                                            {
+                                                                shouldDirty: true,
+                                                                shouldValidate: true,
+                                                            },
+                                                        );
+                                                    }}
+                                                >
+                                                    Gunakan harga asli
+                                                </Button>
+                                            )}
+                                    </div>
                                     <Controller
                                         control={control}
                                         name="daily_price"
@@ -958,12 +1102,47 @@ export function PackageFormDialog({
                                             <FormattedNumberInput
                                                 id="package-daily-price"
                                                 value={field.value}
-                                                onValueChange={field.onChange}
+                                                onValueChange={(value) => {
+                                                    field.onChange(value);
+                                                    setFollowOriginalPrice(
+                                                        false,
+                                                    );
+                                                }}
                                                 disabled={processing}
                                                 placeholder="Contoh: 95.000"
                                             />
                                         )}
                                     />
+                                    {followOriginalPrice &&
+                                    priceBreakdown.hasAvailableItems ? (
+                                        <p className="text-xs text-muted-foreground">
+                                            Terisi otomatis dari harga asli
+                                            (harga terendah bila berupa
+                                            rentang). Anda tetap dapat mengisi
+                                            harga sendiri.
+                                        </p>
+                                    ) : priceBreakdown.hasAvailableItems ? (
+                                        <p className="text-xs text-muted-foreground">
+                                            Harga diisi manual. Klik "Gunakan
+                                            harga asli" untuk mengikuti
+                                            penjumlahan harga item.
+                                        </p>
+                                    ) : null}
+                                    {priceComparison && (
+                                        <p
+                                            className={
+                                                priceComparison.tone ===
+                                                'success'
+                                                    ? 'text-xs font-medium text-success'
+                                                    : priceComparison.tone ===
+                                                        'warning'
+                                                      ? 'text-xs font-medium text-warning'
+                                                      : 'text-xs text-muted-foreground'
+                                            }
+                                        >
+                                            {priceComparison.label}
+                                        </p>
+                                    )}
                                     <InputError
                                         message={
                                             errors.daily_price?.message ??

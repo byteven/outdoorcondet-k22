@@ -9,6 +9,8 @@ import InputError from '@/components/input-error';
 import {
     MAX_IMAGES,
     STEPS,
+    ZERO_STOCK_HINT,
+    isOutOfStock,
     productFormSchema,
     validateImageFiles,
     type AttributeOption,
@@ -478,6 +480,16 @@ export function ProductFormDialog({
                                                     ]
                                                 }
                                             />
+                                            {isOutOfStock(
+                                                watch(`variants.${i}.stock`),
+                                            ) && (
+                                                <p
+                                                    role="status"
+                                                    className="text-xs text-warning"
+                                                >
+                                                    {ZERO_STOCK_HINT}
+                                                </p>
+                                            )}
                                         </div>
                                         <div className="grid gap-2">
                                             <Label

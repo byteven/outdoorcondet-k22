@@ -3,7 +3,11 @@ import { AlertTriangle, Boxes, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { DeleteConfirmDialog } from '@/components/delete-confirm-dialog';
 import {
+    calculatePackagePriceBreakdown,
+    formatPriceRange,
+    getPackagePriceComparison,
     packageHasDeletedProduct,
+    type PackageProductOption,
     type PackageRow,
 } from '@/components/package-shared';
 import { formatRupiah, variantLabel } from '@/components/product-shared';
@@ -29,10 +33,12 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', {
 
 export function PackageDetailDialog({
     package: packageRow,
+    products,
     onClose,
     onEdit,
 }: {
     package: PackageRow | null;
+    products: PackageProductOption[];
     onClose: () => void;
     onEdit: (packageRow: PackageRow) => void;
 }) {
@@ -48,6 +54,14 @@ export function PackageDetailDialog({
     }
 
     const hasDeletedProduct = packageHasDeletedProduct(packageRow);
+    const priceBreakdown = calculatePackagePriceBreakdown(
+        packageRow.items,
+        products,
+    );
+    const priceComparison = getPackagePriceComparison(
+        packageRow.daily_price,
+        priceBreakdown,
+    );
 
     return (
         <Dialog
@@ -231,6 +245,57 @@ export function PackageDetailDialog({
                                 <span className="font-medium">
                                     {formatRupiah(packageRow.daily_price)}
                                 </span>
+                            </div>
+                            <div className="flex flex-col gap-2 rounded-lg border border-border p-3 text-sm">
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className="text-muted-foreground">
+                                        Harga asli per hari
+                                    </span>
+                                    <span className="font-medium">
+                                        {priceBreakdown.hasAvailableItems
+                                            ? formatPriceRange(
+                                                  priceBreakdown.min,
+                                                  priceBreakdown.max,
+                                              )
+                                            : '-'}
+                                    </span>
+                                </div>
+                                {priceComparison && (
+                                    <p
+                                        className={
+                                            priceComparison.tone ===
+                                            'success'
+                                                ? 'text-xs font-medium text-success'
+                                                : priceComparison.tone ===
+                                                    'warning'
+                                                  ? 'text-xs font-medium text-warning'
+                                                  : 'text-xs text-muted-foreground'
+                                        }
+                                    >
+                                        {priceComparison.label}
+                                    </p>
+                                )}
+                                {priceBreakdown.lines.length > 0 && (
+                                    <div className="flex flex-col gap-1.5 border-t border-border pt-2">
+                                        {priceBreakdown.lines.map(
+                                            (line, index) => (
+                                                <div
+                                                    key={index}
+                                                    className="flex items-start justify-between gap-3 text-xs"
+                                                >
+                                                    <span className="min-w-0 flex-1 text-muted-foreground">
+                                                        {line.label}
+                                                    </span>
+                                                    <span className="shrink-0 text-right">
+                                                        {line.isAvailable
+                                                            ? `${formatPriceRange(line.unitMin, line.unitMax)} × ${line.quantity} = ${formatPriceRange(line.subtotalMin, line.subtotalMax)}`
+                                                            : 'Harga tidak tersedia'}
+                                                    </span>
+                                                </div>
+                                            ),
+                                        )}
+                                    </div>
+                                )}
                             </div>
                             <div className="flex items-center justify-between rounded-lg border border-border p-3 text-sm">
                                 <span className="text-muted-foreground">

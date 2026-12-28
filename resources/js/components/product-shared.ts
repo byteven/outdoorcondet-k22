@@ -146,6 +146,16 @@ export const productFormSchema = z.object({
 
 export type ProductFormData = z.infer<typeof productFormSchema>;
 
+export const OUT_OF_STOCK_LABEL = 'Habis';
+export const ZERO_STOCK_HINT =
+    'Stok 0 — varian tetap dapat disimpan, tetapi tidak dapat disewa sampai di-restock.';
+
+export function isOutOfStock(
+    stock: number | string | null | undefined,
+): boolean {
+    return Number(stock) <= 0;
+}
+
 export const STEPS = [
     { label: 'Info produk' },
     { label: 'Varian & stok' },

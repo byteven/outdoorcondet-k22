@@ -7,7 +7,10 @@ import { DeleteConfirmDialog } from '@/components/delete-confirm-dialog';
 import InputError from '@/components/input-error';
 import {
     MAX_IMAGES,
+    OUT_OF_STOCK_LABEL,
+    ZERO_STOCK_HINT,
     formatRupiah,
+    isOutOfStock,
     productFormSchema,
     totalStock,
     validateImageFiles,
@@ -396,6 +399,16 @@ export function ProductDetailDialog({
                                                         {variant.weight_grams} g
                                                     </p>
                                                 </div>
+                                                {isOutOfStock(
+                                                    variant.stock,
+                                                ) && (
+                                                    <Badge
+                                                        variant="secondary"
+                                                        className="border-transparent bg-warning-muted text-warning"
+                                                    >
+                                                        {OUT_OF_STOCK_LABEL}
+                                                    </Badge>
+                                                )}
                                                 {!variant.is_active && (
                                                     <Badge
                                                         variant="secondary"
@@ -722,6 +735,18 @@ export function ProductDetailDialog({
                                                                 ?.stock?.message
                                                         }
                                                     />
+                                                    {isOutOfStock(
+                                                        watch(
+                                                            `variants.${i}.stock`,
+                                                        ),
+                                                    ) && (
+                                                        <p
+                                                            role="status"
+                                                            className="text-xs text-warning"
+                                                        >
+                                                            {ZERO_STOCK_HINT}
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <Label>

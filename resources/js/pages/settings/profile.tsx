@@ -1,11 +1,12 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import DeleteUser from '@/components/delete-user';
 import { EmergencyContactInput } from '@/components/emergency-contact-input';
+import { FormField, FormGrid } from '@/components/form-field';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { SocialMediaInput } from '@/components/social-media-input';
@@ -43,7 +44,7 @@ type PageProps = {
     customer: CustomerProp;
 };
 
-const profileSchema = z.object({
+const baseProfileSchema = z.object({
     name: z
         .string({ error: 'Nama lengkap wajib diisi.' })
         .trim()
@@ -55,6 +56,9 @@ const profileSchema = z.object({
         .min(1, 'Email wajib diisi.')
         .email('Format email tidak valid.')
         .max(255, 'Email maksimal 255 karakter.'),
+});
+
+const customerProfileSchema = baseProfileSchema.extend({
     phone_number: z
         .string({ error: 'Nomor telepon wajib diisi.' })
         .trim()
@@ -78,7 +82,20 @@ const profileSchema = z.object({
         .max(2000, 'Alamat maksimal 2000 karakter.'),
 });
 
-type ProfileFormData = z.infer<typeof profileSchema>;
+type ProfileFormData = z.infer<typeof customerProfileSchema>;
+
+function createProfileSchema(isCustomer: boolean) {
+    if (isCustomer) {
+        return customerProfileSchema;
+    }
+
+    return baseProfileSchema.extend({
+        phone_number: z.string(),
+        emergency_contact: z.string(),
+        social_media: z.string(),
+        address: z.string(),
+    });
+}
 
 function stripPhonePrefix(value: string | null | undefined): string {
     if (!value) {
@@ -105,10 +122,16 @@ function normalizePhoneRest(value: string): string {
 export default function Profile() {
     const { auth, customer } = usePage<PageProps>().props;
     const serverErrors = usePage().props.errors as Record<string, string>;
+    const isCustomer = (auth.user.role ?? 'customer') === 'customer';
 
     const [processing, setProcessing] = useState(false);
     const [dataDiriOpen, setDataDiriOpen] = useState(true);
     const [verifikasiOpen, setVerifikasiOpen] = useState(true);
+
+    const profileSchema = useMemo(
+        () => createProfileSchema(isCustomer),
+        [isCustomer],
+    );
 
     const {
         register,
@@ -137,25 +160,27 @@ export default function Profile() {
     ): string | undefined => errors[field]?.message ?? serverErrors[field];
 
     const onSubmit = (data: ProfileFormData) => {
-        router.post(
-            update.url(),
-            {
-                _method: 'patch',
-                name: data.name,
-                email: data.email,
-                phone_number: `62${normalizePhoneRest(data.phone_number)}`,
-                emergency_contact: data.emergency_contact,
-                social_media: data.social_media,
-                address: data.address,
+        const payload = {
+            _method: 'patch',
+            name: data.name,
+            email: data.email,
+            ...(isCustomer
+                ? {
+                      phone_number: `62${normalizePhoneRest(data.phone_number)}`,
+                      emergency_contact: data.emergency_contact,
+                      social_media: data.social_media,
+                      address: data.address,
+                  }
+                : {}),
+        };
+
+        router.post(update.url(), payload, {
+            onStart: () => setProcessing(true),
+            onFinish: () => setProcessing(false),
+            onSuccess: () => {
+                reset(data);
             },
-            {
-                onStart: () => setProcessing(true),
-                onFinish: () => setProcessing(false),
-                onSuccess: () => {
-                    reset(data);
-                },
-            },
-        );
+        });
     };
 
     const handleCancel = () => {
@@ -174,7 +199,11 @@ export default function Profile() {
                 <Heading
                     variant="small"
                     title="Profil"
-                    description="Perbarui data diri dan kontak untuk mulai menyewa"
+                    description={
+                        isCustomer
+                            ? 'Perbarui data diri dan kontak untuk mulai menyewa'
+                            : 'Perbarui nama dan email akunmu'
+                    }
                 />
 
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -192,8 +221,9 @@ export default function Profile() {
                                                     Data diri
                                                 </CardTitle>
                                                 <CardDescription>
-                                                    Nama lengkap, email, telepon, dan
-                                                    alamat domisili
+                                                    {isCustomer
+                                                        ? 'Nama lengkap, email, telepon, dan alamat domisili'
+                                                        : 'Nama lengkap dan email akun'}
                                                 </CardDescription>
                                             </div>
                                             <ChevronDown
@@ -220,9 +250,21 @@ export default function Profile() {
                                             <InputError message={errorFor('name')} />
                                         </div>
 
-                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="email">Email</Label>
+                                        <FormGrid
+                                            className={cn(
+                                                isCustomer &&
+                                                    'md:grid-cols-2',
+                                            )}
+                                        >
+                                            <FormField
+                                                htmlFor="email"
+                                                label="Email"
+                                                messages={
+                                                    <InputError
+                                                        message={errorFor('email')}
+                                                    />
+                                                }
+                                            >
                                                 <Input
                                                     id="email"
                                                     type="email"
@@ -231,115 +273,158 @@ export default function Profile() {
                                                     aria-invalid={!!errorFor('email')}
                                                     {...register('email')}
                                                 />
-                                                <InputError message={errorFor('email')} />
-                                            </div>
+                                            </FormField>
+                                            {isCustomer && (
+                                                <FormField
+                                                    htmlFor="phone_number"
+                                                    label="Nomor telepon"
+                                                    messages={
+                                                        <InputError
+                                                            message={errorFor(
+                                                                'phone_number',
+                                                            )}
+                                                        />
+                                                    }
+                                                >
+                                                    <div className="relative">
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground"
+                                                        >
+                                                            +62
+                                                        </span>
+                                                        <Input
+                                                            id="phone_number"
+                                                            autoComplete="tel"
+                                                            inputMode="numeric"
+                                                            placeholder="81234567890"
+                                                            aria-invalid={
+                                                                !!errorFor(
+                                                                    'phone_number',
+                                                                )
+                                                            }
+                                                            className="pl-12"
+                                                            {...register(
+                                                                'phone_number',
+                                                                {
+                                                                    onChange: (
+                                                                        event,
+                                                                    ) => {
+                                                                        event.target.value =
+                                                                            event.target.value
+                                                                                .replace(
+                                                                                    /\D/g,
+                                                                                    '',
+                                                                                )
+                                                                                .slice(
+                                                                                    0,
+                                                                                    13,
+                                                                                );
+                                                                    },
+                                                                },
+                                                            )}
+                                                        />
+                                                    </div>
+                                                </FormField>
+                                            )}
+                                        </FormGrid>
+
+                                        {isCustomer && (
                                             <div className="grid gap-2">
-                                                <Label htmlFor="phone_number">
-                                                    Nomor telepon
+                                                <Label htmlFor="address">
+                                                    Alamat
                                                 </Label>
-                                                <div className="relative">
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground"
-                                                    >
-                                                        +62
-                                                    </span>
-                                                    <Input
-                                                        id="phone_number"
-                                                        autoComplete="tel"
-                                                        inputMode="numeric"
-                                                        placeholder="81234567890"
-                                                        aria-invalid={
-                                                            !!errorFor('phone_number')
-                                                        }
-                                                        className="pl-12"
-                                                        {...register('phone_number', {
-                                                            onChange: (event) => {
-                                                                event.target.value =
-                                                                    event.target.value
-                                                                        .replace(/\D/g, '')
-                                                                        .slice(0, 13);
-                                                            },
-                                                        })}
-                                                    />
-                                                </div>
+                                                <Textarea
+                                                    id="address"
+                                                    rows={3}
+                                                    autoComplete="street-address"
+                                                    placeholder="Alamat domisili"
+                                                    aria-invalid={
+                                                        !!errorFor('address')
+                                                    }
+                                                    {...register('address')}
+                                                />
                                                 <InputError
-                                                    message={errorFor('phone_number')}
+                                                    message={errorFor(
+                                                        'address',
+                                                    )}
                                                 />
                                             </div>
-                                        </div>
-
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="address">Alamat</Label>
-                                            <Textarea
-                                                id="address"
-                                                rows={3}
-                                                autoComplete="street-address"
-                                                placeholder="Alamat domisili"
-                                                aria-invalid={!!errorFor('address')}
-                                                {...register('address')}
-                                            />
-                                            <InputError message={errorFor('address')} />
-                                        </div>
+                                        )}
                                     </CardContent>
                                 </CollapsibleContent>
                             </Card>
                         </Collapsible>
 
-                        <Collapsible
-                            open={verifikasiOpen}
-                            onOpenChange={setVerifikasiOpen}
-                        >
-                            <Card className="gap-0 overflow-hidden py-0">
-                                <CollapsibleTrigger asChild>
-                                    <CardHeader className="cursor-pointer py-6">
-                                        <div className="flex items-center justify-between gap-4">
-                                            <div className="grid gap-1">
-                                                <CardTitle>
-                                                    Kontak Darurat & Sosial Media
-                                                </CardTitle>
-                                                <CardDescription>
-                                                    Kontak darurat dan akun sosial media untuk kebutuhan reservasi
-                                                </CardDescription>
+                        {isCustomer && (
+                            <Collapsible
+                                open={verifikasiOpen}
+                                onOpenChange={setVerifikasiOpen}
+                            >
+                                <Card className="gap-0 overflow-hidden py-0">
+                                    <CollapsibleTrigger asChild>
+                                        <CardHeader className="cursor-pointer py-6">
+                                            <div className="flex items-center justify-between gap-4">
+                                                <div className="grid gap-1">
+                                                    <CardTitle>
+                                                        Kontak Darurat & Sosial
+                                                        Media
+                                                    </CardTitle>
+                                                    <CardDescription>
+                                                        Kontak darurat dan akun
+                                                        sosial media untuk
+                                                        kebutuhan reservasi
+                                                    </CardDescription>
+                                                </div>
+                                                <ChevronDown
+                                                    className={cn(
+                                                        'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
+                                                        verifikasiOpen &&
+                                                            'rotate-180',
+                                                    )}
+                                                />
                                             </div>
-                                            <ChevronDown
-                                                className={cn(
-                                                    'size-4 shrink-0 text-muted-foreground transition-transform duration-200',
-                                                    verifikasiOpen &&
-                                                        'rotate-180',
+                                        </CardHeader>
+                                    </CollapsibleTrigger>
+                                    <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
+                                        <CardContent className="grid gap-4 pb-6">
+                                            <EmergencyContactInput
+                                                id="emergency_contact"
+                                                value={emergencyContactValue}
+                                                onChange={(val) =>
+                                                    setValue(
+                                                        'emergency_contact',
+                                                        val,
+                                                        {
+                                                            shouldDirty: true,
+                                                        },
+                                                    )
+                                                }
+                                                error={errorFor(
+                                                    'emergency_contact',
                                                 )}
                                             />
-                                        </div>
-                                    </CardHeader>
-                                </CollapsibleTrigger>
-                                <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-                                    <CardContent className="grid gap-4 pb-6">
-                                        <EmergencyContactInput
-                                            id="emergency_contact"
-                                            value={emergencyContactValue}
-                                            onChange={(val) =>
-                                                setValue('emergency_contact', val, {
-                                                    shouldDirty: true,
-                                                })
-                                            }
-                                            error={errorFor('emergency_contact')}
-                                        />
 
-                                        <SocialMediaInput
-                                            id="social_media"
-                                            label="Sosial media"
-                                            value={socialMediaValue}
-                                            onChange={(val) =>
-                                                setValue('social_media', val, {
-                                                    shouldDirty: true,
-                                                })
-                                            }
-                                            error={errorFor('social_media')}
-                                        />
-                                    </CardContent>
-                                </CollapsibleContent>
-                            </Card>
-                        </Collapsible>
+                                            <SocialMediaInput
+                                                id="social_media"
+                                                label="Sosial media"
+                                                value={socialMediaValue}
+                                                onChange={(val) =>
+                                                    setValue(
+                                                        'social_media',
+                                                        val,
+                                                        {
+                                                            shouldDirty: true,
+                                                        },
+                                                    )
+                                                }
+                                                error={errorFor('social_media')}
+                                            />
+                                        </CardContent>
+                                    </CollapsibleContent>
+                                </Card>
+                            </Collapsible>
+                        )}
                     </div>
 
                     {hasUnsavedChanges && (
@@ -364,7 +449,7 @@ export default function Profile() {
                 </form>
             </div>
 
-            <DeleteUser />
+            {isCustomer && <DeleteUser />}
         </>
     );
 }

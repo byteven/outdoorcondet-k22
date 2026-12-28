@@ -13,6 +13,9 @@ import { EmptyState } from '@/components/empty-state';
 import { PackageDetailDialog } from '@/components/package-detail-dialog';
 import { PackageFormDialog } from '@/components/package-form-dialog';
 import {
+    calculatePackagePriceBreakdown,
+    formatPriceRange,
+    getPackagePriceComparison,
     packageHasDeletedProduct,
     type PackageProductOption,
     type PackageRow,
@@ -385,7 +388,19 @@ export default function PackagesIndex({
                                     </TableCell>
                                 </TableRow>
                             ) : (
-                                packages.data.map((packageRow) => (
+                                packages.data.map((packageRow) => {
+                                    const priceBreakdown =
+                                        calculatePackagePriceBreakdown(
+                                            packageRow.items,
+                                            products,
+                                        );
+                                    const priceComparison =
+                                        getPackagePriceComparison(
+                                            packageRow.daily_price,
+                                            priceBreakdown,
+                                        );
+
+                                    return (
                                     <Fragment key={packageRow.id}>
                                         <TableRow
                                             className="cursor-pointer hover:bg-muted/50"
@@ -476,12 +491,41 @@ export default function PackagesIndex({
                                                 </span>
                                             </TableCell>
                                             <TableCell className="text-sm">
-                                                {formatRupiah(
-                                                    packageRow.daily_price,
-                                                )}
-                                                <span className="text-muted-foreground">
-                                                    /hari
-                                                </span>
+                                                <div className="flex flex-col gap-0.5">
+                                                    <span>
+                                                        {formatRupiah(
+                                                            packageRow.daily_price,
+                                                        )}
+                                                        <span className="text-muted-foreground">
+                                                            /hari
+                                                        </span>
+                                                    </span>
+                                                    {priceBreakdown.hasAvailableItems && (
+                                                        <span className="text-xs text-muted-foreground">
+                                                            Harga asli{' '}
+                                                            {formatPriceRange(
+                                                                priceBreakdown.min,
+                                                                priceBreakdown.max,
+                                                            )}
+                                                        </span>
+                                                    )}
+                                                    {priceComparison &&
+                                                        priceComparison.tone !==
+                                                            'muted' && (
+                                                            <span
+                                                                className={
+                                                                    priceComparison.tone ===
+                                                                    'success'
+                                                                        ? 'text-xs font-medium text-success'
+                                                                        : 'text-xs font-medium text-warning'
+                                                                }
+                                                            >
+                                                                {
+                                                                    priceComparison.label
+                                                                }
+                                                            </span>
+                                                        )}
+                                                </div>
                                             </TableCell>
                                             <TableCell>
                                                 <Badge
@@ -519,10 +563,15 @@ export default function PackagesIndex({
                                                 >
                                                     <div className="flex flex-col gap-2 py-1">
                                                         {packageRow.items.map(
-                                                            (item) => {
+                                                            (item, index) => {
                                                                 const isDeleted =
                                                                     item.is_product_deleted ===
                                                                     true;
+                                                                const priceLine =
+                                                                    priceBreakdown
+                                                                        .lines[
+                                                                        index
+                                                                    ];
                                                                 const stock =
                                                                     isDeleted
                                                                         ? 0
@@ -597,6 +646,29 @@ export default function PackagesIndex({
                                                                                         : '-'}
                                                                             </p>
                                                                         </div>
+                                                                        {priceLine?.isAvailable ? (
+                                                                            <p className="w-44 shrink-0 text-right text-xs text-muted-foreground">
+                                                                                {formatPriceRange(
+                                                                                    priceLine.unitMin,
+                                                                                    priceLine.unitMax,
+                                                                                )}{' '}
+                                                                                ×{' '}
+                                                                                {
+                                                                                    priceLine.quantity
+                                                                                }{' '}
+                                                                                ={' '}
+                                                                                {formatPriceRange(
+                                                                                    priceLine.subtotalMin,
+                                                                                    priceLine.subtotalMax,
+                                                                                )}
+                                                                            </p>
+                                                                        ) : (
+                                                                            <p className="w-44 shrink-0 text-right text-xs text-destructive">
+                                                                                Harga
+                                                                                tidak
+                                                                                tersedia
+                                                                            </p>
+                                                                        )}
                                                                         <p className="shrink-0 text-xs text-muted-foreground">
                                                                             {
                                                                                 item.quantity
@@ -618,7 +690,8 @@ export default function PackagesIndex({
                                             </TableRow>
                                         )}
                                     </Fragment>
-                                ))
+                                    );
+                                })
                             )}
                         </TableBody>
                     </Table>
@@ -644,6 +717,7 @@ export default function PackagesIndex({
 
             <PackageDetailDialog
                 package={preview}
+                products={products}
                 onClose={() => setPreview(null)}
                 onEdit={(packageRow) => {
                     setPreview(null);

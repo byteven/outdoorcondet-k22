@@ -13,6 +13,7 @@ import {
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { DataTablePagination } from '@/components/data-table-pagination';
+import { FormField, FormGrid } from '@/components/form-field';
 import {
     formatDate,
     formatDateTime,
@@ -670,11 +671,16 @@ export default function MaintenanceIndex({
                             </div>
 
                             {/* Jumlah Unit & Alasan Perawatan (Grid Asimetris: 1 Kolom vs 2 Kolom) */}
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                                <div className="space-y-1.5 sm:col-span-1">
-                                    <Label htmlFor="create-qty" className="text-sm font-medium">
-                                        Jumlah unit <span className="text-destructive">*</span>
-                                    </Label>
+                            <FormGrid className="sm:grid-cols-3">
+                                <FormField
+                                    htmlFor="create-qty"
+                                    label={
+                                        <>
+                                            Jumlah unit{' '}
+                                            <span className="text-destructive">*</span>
+                                        </>
+                                    }
+                                >
                                     <Input
                                         id="create-qty"
                                         type="number"
@@ -690,12 +696,18 @@ export default function MaintenanceIndex({
                                         className="h-10 text-sm"
                                         required
                                     />
-                                </div>
+                                </FormField>
 
-                                <div className="space-y-1.5 sm:col-span-2">
-                                    <Label htmlFor="create-reason" className="text-sm font-medium">
-                                        Alasan perawatan <span className="text-destructive">*</span>
-                                    </Label>
+                                <FormField
+                                    htmlFor="create-reason"
+                                    label={
+                                        <>
+                                            Alasan perawatan{' '}
+                                            <span className="text-destructive">*</span>
+                                        </>
+                                    }
+                                    className="sm:col-span-2"
+                                >
                                     <Select
                                         value={createReason}
                                         onValueChange={(val: 'cleaning' | 'repair' | 'inspection' | 'custom') =>
@@ -712,8 +724,8 @@ export default function MaintenanceIndex({
                                             <SelectItem value="custom">Lainnya (isi manual)</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                </div>
-                            </div>
+                                </FormField>
+                            </FormGrid>
 
                             {/* Input Alasan Manual (Kondisional jika opsi Lainnya dipilih) */}
                             {createReason === 'custom' && (

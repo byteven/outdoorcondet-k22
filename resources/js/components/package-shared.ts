@@ -1,10 +1,11 @@
 import { z } from 'zod';
-import { variantLabel } from '@/components/product-shared';
+import { formatRupiah, variantLabel } from '@/components/product-shared';
 
 export type PackageVariantOption = {
     id: number;
     sku: string;
     stock: number;
+    rental_price_per_day: number | string;
     is_active?: boolean;
     product?: { id: number; name: string } | null;
     values: { attribute_id: number; value: string }[];
@@ -27,7 +28,12 @@ export type PackageItemRow = {
         id: number;
         name: string;
         deleted_at?: string | null;
-        variants?: { id: number; stock: number; is_active: boolean }[];
+        variants?: {
+            id: number;
+            stock: number;
+            rental_price_per_day: number | string;
+            is_active: boolean;
+        }[];
     } | null;
     variant?: PackageVariantOption | null;
 };
@@ -164,4 +170,226 @@ export function packageVariantLabel(
     const name = productName ?? variant.product?.name ?? variant.sku;
 
     return `${name} — ${variantLabel(variant)} (${variant.sku}) · stok ${variant.stock}`;
+}
+
+export type PackagePriceItem = {
+    product_id: number;
+    product_variant_id?: number | null;
+    allow_variant_selection?: boolean;
+    quantity: number;
+    product?: { name?: string | null } | null;
+    variant?: {
+        sku?: string | null;
+        product?: { name?: string | null } | null;
+    } | null;
+};
+
+export type PackagePriceLine = {
+    label: string;
+    quantity: number;
+    unitMin: number;
+    unitMax: number;
+    subtotalMin: number;
+    subtotalMax: number;
+    isAvailable: boolean;
+    isVariable: boolean;
+};
+
+export type PackagePriceBreakdown = {
+    lines: PackagePriceLine[];
+    min: number;
+    max: number;
+    hasAvailableItems: boolean;
+    hasUnavailableItems: boolean;
+    isVariable: boolean;
+};
+
+export function calculatePackagePriceBreakdown(
+    items: PackagePriceItem[],
+    products: PackageProductOption[],
+): PackagePriceBreakdown {
+    const lines = items.map((item): PackagePriceLine => {
+        const product = products.find(
+            (candidate) => candidate.id === item.product_id,
+        );
+        const quantity = Math.max(0, Math.floor(Number(item.quantity) || 0));
+        const fallbackLabel =
+            product?.name ??
+            item.product?.name ??
+            item.variant?.product?.name ??
+            item.variant?.sku ??
+            'Item';
+
+        if (!product) {
+            return {
+                label: fallbackLabel,
+                quantity,
+                unitMin: 0,
+                unitMax: 0,
+                subtotalMin: 0,
+                subtotalMax: 0,
+                isAvailable: false,
+                isVariable: false,
+            };
+        }
+
+        if (item.allow_variant_selection) {
+            const prices = product.variants
+                .filter((variant) => variant.is_active !== false)
+                .map((variant) => Number(variant.rental_price_per_day))
+                .filter((price) => Number.isFinite(price) && price > 0);
+
+            if (prices.length === 0) {
+                return {
+                    label: `${product.name} — bebas pilih varian`,
+                    quantity,
+                    unitMin: 0,
+                    unitMax: 0,
+                    subtotalMin: 0,
+                    subtotalMax: 0,
+                    isAvailable: false,
+                    isVariable: false,
+                };
+            }
+
+            const unitMin = Math.min(...prices);
+            const unitMax = Math.max(...prices);
+
+            return {
+                label: `${product.name} — bebas pilih varian`,
+                quantity,
+                unitMin,
+                unitMax,
+                subtotalMin: unitMin * quantity,
+                subtotalMax: unitMax * quantity,
+                isAvailable: true,
+                isVariable: unitMin !== unitMax,
+            };
+        }
+
+        const variant = product.variants.find(
+            (candidate) => candidate.id === item.product_variant_id,
+        );
+        const price = Number(variant?.rental_price_per_day);
+
+        if (!variant || !Number.isFinite(price) || price <= 0) {
+            return {
+                label: fallbackLabel,
+                quantity,
+                unitMin: 0,
+                unitMax: 0,
+                subtotalMin: 0,
+                subtotalMax: 0,
+                isAvailable: false,
+                isVariable: false,
+            };
+        }
+
+        return {
+            label: `${product.name} — ${variantLabel(variant)}`,
+            quantity,
+            unitMin: price,
+            unitMax: price,
+            subtotalMin: price * quantity,
+            subtotalMax: price * quantity,
+            isAvailable: true,
+            isVariable: false,
+        };
+    });
+
+    const availableLines = lines.filter((line) => line.isAvailable);
+
+    if (availableLines.length === 0) {
+        return {
+            lines,
+            min: 0,
+            max: 0,
+            hasAvailableItems: false,
+            hasUnavailableItems: lines.length > 0,
+            isVariable: false,
+        };
+    }
+
+    const min = availableLines.reduce(
+        (total, line) => total + line.subtotalMin,
+        0,
+    );
+    const max = availableLines.reduce(
+        (total, line) => total + line.subtotalMax,
+        0,
+    );
+
+    return {
+        lines,
+        min,
+        max,
+        hasAvailableItems: true,
+        hasUnavailableItems: availableLines.length < lines.length,
+        isVariable: min !== max,
+    };
+}
+
+export function formatPriceRange(min: number, max: number): string {
+    if (min === max) {
+        return formatRupiah(min);
+    }
+
+    return `${formatRupiah(min)} – ${formatRupiah(max)}`;
+}
+
+export function getPackagePriceComparison(
+    manualPrice: number | string,
+    breakdown: PackagePriceBreakdown,
+): { tone: 'muted' | 'success' | 'warning'; label: string } | null {
+    if (!breakdown.hasAvailableItems) {
+        return null;
+    }
+
+    const price = Number(manualPrice) || 0;
+
+    if (price <= 0) {
+        return null;
+    }
+
+    if (!breakdown.isVariable) {
+        const original = breakdown.min;
+        const difference = original - price;
+
+        if (difference > 0) {
+            const percent = Math.round((difference / original) * 100);
+
+            return {
+                tone: 'success',
+                label: `Hemat ${formatRupiah(difference)} (${percent}%) dari harga asli`,
+            };
+        }
+
+        if (difference < 0) {
+            return {
+                tone: 'warning',
+                label: `${formatRupiah(-difference)} di atas harga asli`,
+            };
+        }
+
+        return { tone: 'muted', label: 'Sesuai harga asli' };
+    }
+
+    if (price < breakdown.min) {
+        const difference = breakdown.min - price;
+        const percent = Math.round((difference / breakdown.min) * 100);
+
+        return {
+            tone: 'success',
+            label: `Hemat ${formatRupiah(difference)} (${percent}%) dari harga asli terendah`,
+        };
+    }
+
+    if (price > breakdown.max) {
+        return {
+            tone: 'warning',
+            label: `${formatRupiah(price - breakdown.max)} di atas harga asli tertinggi`,
+        };
+    }
+
+    return { tone: 'muted', label: 'Berada dalam rentang harga asli' };
 }

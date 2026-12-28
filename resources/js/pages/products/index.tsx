@@ -10,7 +10,9 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { ProductDetailDialog } from '@/components/product-detail-dialog';
 import { ProductFormDialog } from '@/components/product-form-dialog';
 import {
+    OUT_OF_STOCK_LABEL,
     formatRupiah,
+    isOutOfStock,
     lowestPrice,
     totalStock,
     variantLabel,
@@ -470,8 +472,27 @@ export default function ProductsIndex({
                                                 {product.category?.name ?? '-'}
                                             </TableCell>
                                             <TableCell className="text-sm">
-                                                {product.variants.length} varian
-                                                · {totalStock(product)} unit
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span>
+                                                        {
+                                                            product.variants
+                                                                .length
+                                                        }{' '}
+                                                        varian ·{' '}
+                                                        {totalStock(product)}{' '}
+                                                        unit
+                                                    </span>
+                                                    {isOutOfStock(
+                                                        totalStock(product),
+                                                    ) && (
+                                                        <Badge
+                                                            variant="secondary"
+                                                            className="border-transparent bg-warning-muted text-warning"
+                                                        >
+                                                            {OUT_OF_STOCK_LABEL}
+                                                        </Badge>
+                                                    )}
+                                                </div>
                                             </TableCell>
                                             <TableCell className="text-sm">
                                                 {formatRupiah(
@@ -538,6 +559,18 @@ export default function ProductsIndex({
                                                                             }
                                                                         </p>
                                                                     </div>
+                                                                    {isOutOfStock(
+                                                                        variant.stock,
+                                                                    ) && (
+                                                                        <Badge
+                                                                            variant="secondary"
+                                                                            className="border-transparent bg-warning-muted text-warning"
+                                                                        >
+                                                                            {
+                                                                                OUT_OF_STOCK_LABEL
+                                                                            }
+                                                                        </Badge>
+                                                                    )}
                                                                     {!variant.is_active && (
                                                                         <Badge
                                                                             variant="secondary"

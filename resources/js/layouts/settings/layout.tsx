@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -7,23 +7,17 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import type { Auth, NavItem } from '@/types';
+import type { NavItem } from '@/types';
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
-    const { auth } = usePage<{ auth: Auth }>().props;
-    const isCustomer = (auth.user.role ?? 'customer') === 'customer';
 
     const sidebarNavItems: NavItem[] = [
-        ...(isCustomer
-            ? [
-                {
-                    title: 'Profil',
-                    href: edit(),
-                    icon: null,
-                },
-            ]
-            : []),
+        {
+            title: 'Profil',
+            href: edit(),
+            icon: null,
+        },
         {
             title: 'Ganti password',
             href: editSecurity(),
@@ -37,11 +31,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 <aside className="w-full shrink-0 lg:w-56">
                     <Heading
                         title="Pengaturan"
-                        description={
-                            isCustomer
-                                ? 'Kelola profil akunmu'
-                                : 'Kelola keamanan akunmu'
-                        }
+                        description="Kelola profil dan keamanan akunmu"
                     />
 
                     <nav

@@ -40,8 +40,8 @@ class PackageController extends Controller
                 'items.product' => fn ($query) => $query
                     ->withTrashed()
                     ->select(['id', 'name', 'deleted_at']),
-                'items.product.variants:id,product_id,stock,is_active',
-                'items.variant:id,product_id,sku,stock',
+                'items.product.variants:id,product_id,stock,rental_price_per_day,is_active',
+                'items.variant:id,product_id,sku,stock,rental_price_per_day',
                 'items.variant.product:id,name',
                 'items.variant.values:id,product_variant_id,attribute_id,value',
                 'durationPrices:id,package_id,duration_days,price',
@@ -79,7 +79,7 @@ class PackageController extends Controller
             'products' => Product::query()
                 ->with([
                     'variants' => fn ($query) => $query
-                        ->select(['id', 'product_id', 'sku', 'stock', 'is_active'])
+                        ->select(['id', 'product_id', 'sku', 'stock', 'rental_price_per_day', 'is_active'])
                         ->with(['values:id,product_variant_id,attribute_id,value'])
                         ->orderBy('sku'),
                 ])

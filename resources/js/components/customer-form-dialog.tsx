@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { FormField, FormGrid } from '@/components/form-field';
 import InputError from '@/components/input-error';
 import { EmergencyContactInput } from '@/components/emergency-contact-input';
 import { PasswordInput } from '@/components/password-input';
@@ -182,11 +183,16 @@ export function CustomerFormDialog() {
                                 />
                                 <InputError message={errorFor('name')} />
                             </div>
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="customer-email">
-                                        Email
-                                    </Label>
+                            <FormGrid className="md:grid-cols-2">
+                                <FormField
+                                    htmlFor="customer-email"
+                                    label="Email"
+                                    messages={
+                                        <InputError
+                                            message={errorFor('email')}
+                                        />
+                                    }
+                                >
                                     <Input
                                         id="customer-email"
                                         type="email"
@@ -195,12 +201,16 @@ export function CustomerFormDialog() {
                                         aria-invalid={!!errorFor('email')}
                                         {...register('email')}
                                     />
-                                    <InputError message={errorFor('email')} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="customer-phone">
-                                        Telepon
-                                    </Label>
+                                </FormField>
+                                <FormField
+                                    htmlFor="customer-phone"
+                                    label="Telepon"
+                                    messages={
+                                        <InputError
+                                            message={errorFor('phone_number')}
+                                        />
+                                    }
+                                >
                                     <div className="relative">
                                         <span
                                             aria-hidden="true"
@@ -227,11 +237,8 @@ export function CustomerFormDialog() {
                                             })}
                                         />
                                     </div>
-                                    <InputError
-                                        message={errorFor('phone_number')}
-                                    />
-                                </div>
-                            </div>
+                                </FormField>
+                            </FormGrid>
                             <div className="grid gap-2">
                                 <Label htmlFor="customer-password">
                                     Password

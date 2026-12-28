@@ -4,6 +4,7 @@ use App\Models\Customer;
 use App\Models\Rental;
 use App\Models\User;
 use App\UserRole;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create(['role' => UserRole::Customer]);
@@ -16,15 +17,49 @@ test('profile page is displayed', function () {
     $response->assertOk();
 });
 
-test('profile page is forbidden for admins', function () {
+test('profile page is displayed for admins without customer data', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
 
-    $this->actingAs($admin)->get(route('profile.edit'))->assertRedirect(route('home'));
-    $this->actingAs($admin)->from(route('home'))->patch(route('profile.update'), [
-        'name' => 'Admin',
-        'email' => 'admin@example.com',
-        'phone_number' => '6281234567890',
-    ])->assertRedirect(route('home'));
+    $this->actingAs($admin)
+        ->get(route('profile.edit'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('settings/profile')
+            ->where('customer', null),
+        );
+});
+
+test('admin profile information can be updated without creating a customer', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+
+    $response = $this->actingAs($admin)->patch(route('profile.update'), [
+        'name' => 'Admin Baru',
+        'email' => 'admin-baru@example.com',
+    ]);
+
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('profile.edit'));
+
+    $admin->refresh();
+
+    expect($admin->name)->toBe('Admin Baru')
+        ->and($admin->email)->toBe('admin-baru@example.com')
+        ->and(Customer::where('user_id', $admin->id)->exists())->toBeFalse();
+});
+
+test('admin profile cannot be deleted through the profile endpoint', function () {
+    $admin = User::factory()->create([
+        'role' => UserRole::Admin,
+        'password' => 'password',
+    ]);
+
+    $this->actingAs($admin)
+        ->from(route('home'))
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertRedirect(route('home'));
+
+    expect($admin->fresh())->not->toBeNull();
 });
 
 test('profile information can be updated', function () {

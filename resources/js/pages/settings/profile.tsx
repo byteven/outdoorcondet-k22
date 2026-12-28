@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import DeleteUser from '@/components/delete-user';
 import { EmergencyContactInput } from '@/components/emergency-contact-input';
+import { FormField, FormGrid } from '@/components/form-field';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { SocialMediaInput } from '@/components/social-media-input';
@@ -220,9 +221,16 @@ export default function Profile() {
                                             <InputError message={errorFor('name')} />
                                         </div>
 
-                                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="email">Email</Label>
+                                        <FormGrid className="md:grid-cols-2">
+                                            <FormField
+                                                htmlFor="email"
+                                                label="Email"
+                                                messages={
+                                                    <InputError
+                                                        message={errorFor('email')}
+                                                    />
+                                                }
+                                            >
                                                 <Input
                                                     id="email"
                                                     type="email"
@@ -231,12 +239,16 @@ export default function Profile() {
                                                     aria-invalid={!!errorFor('email')}
                                                     {...register('email')}
                                                 />
-                                                <InputError message={errorFor('email')} />
-                                            </div>
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="phone_number">
-                                                    Nomor telepon
-                                                </Label>
+                                            </FormField>
+                                            <FormField
+                                                htmlFor="phone_number"
+                                                label="Nomor telepon"
+                                                messages={
+                                                    <InputError
+                                                        message={errorFor('phone_number')}
+                                                    />
+                                                }
+                                            >
                                                 <div className="relative">
                                                     <span
                                                         aria-hidden="true"
@@ -263,11 +275,8 @@ export default function Profile() {
                                                         })}
                                                     />
                                                 </div>
-                                                <InputError
-                                                    message={errorFor('phone_number')}
-                                                />
-                                            </div>
-                                        </div>
+                                            </FormField>
+                                        </FormGrid>
 
                                         <div className="grid gap-2">
                                             <Label htmlFor="address">Alamat</Label>

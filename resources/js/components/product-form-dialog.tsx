@@ -4,6 +4,11 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { FormattedNumberInput } from '@/components/ui/formatted-number-input';
+import {
+    FormAction,
+    FormField,
+    FormGrid,
+} from '@/components/form-field';
 import { FormStepper } from '@/components/form-stepper';
 import InputError from '@/components/input-error';
 import {
@@ -261,14 +266,26 @@ export function ProductFormDialog({
                 >
                     {step === 0 && (
                         <div className="flex flex-col gap-4 py-2">
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="product-category">
-                                        Kategori{' '}
-                                        <span className="text-destructive">
-                                            *
-                                        </span>
-                                    </Label>
+                            <FormGrid className="md:grid-cols-2">
+                                <FormField
+                                    htmlFor="product-category"
+                                    label={
+                                        <>
+                                            Kategori{' '}
+                                            <span className="text-destructive">
+                                                *
+                                            </span>
+                                        </>
+                                    }
+                                    messages={
+                                        <InputError
+                                            message={
+                                                errors.category_id?.message ??
+                                                serverErrors.category_id
+                                            }
+                                        />
+                                    }
+                                >
                                     <Select
                                         value={
                                             watchedCategory
@@ -298,20 +315,26 @@ export function ProductFormDialog({
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <InputError
-                                        message={
-                                            errors.category_id?.message ??
-                                            serverErrors.category_id
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="product-name">
-                                        Nama produk{' '}
-                                        <span className="text-destructive">
-                                            *
-                                        </span>
-                                    </Label>
+                                </FormField>
+                                <FormField
+                                    htmlFor="product-name"
+                                    label={
+                                        <>
+                                            Nama produk{' '}
+                                            <span className="text-destructive">
+                                                *
+                                            </span>
+                                        </>
+                                    }
+                                    messages={
+                                        <InputError
+                                            message={
+                                                errors.name?.message ??
+                                                serverErrors.name
+                                            }
+                                        />
+                                    }
+                                >
                                     <Input
                                         id="product-name"
                                         type="text"
@@ -319,14 +342,8 @@ export function ProductFormDialog({
                                         disabled={processing}
                                         {...register('name')}
                                     />
-                                    <InputError
-                                        message={
-                                            errors.name?.message ??
-                                            serverErrors.name
-                                        }
-                                    />
-                                </div>
-                            </div>
+                                </FormField>
+                            </FormGrid>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="product-slug">
@@ -426,14 +443,29 @@ export function ProductFormDialog({
                                             </Button>
                                         )}
                                     </div>
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                        <div className="grid gap-2">
-                                            <Label htmlFor={`variant-sku-${i}`}>
-                                                SKU{' '}
-                                                <span className="text-destructive">
-                                                    *
-                                                </span>
-                                            </Label>
+                                    <FormGrid className="md:grid-cols-2">
+                                        <FormField
+                                            htmlFor={`variant-sku-${i}`}
+                                            label={
+                                                <>
+                                                    SKU{' '}
+                                                    <span className="text-destructive">
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
+                                            messages={
+                                                <InputError
+                                                    message={
+                                                        errors.variants?.[i]
+                                                            ?.sku?.message ??
+                                                        serverErrors[
+                                                            `variants.${i}.sku`
+                                                        ]
+                                                    }
+                                                />
+                                            }
+                                        >
                                             <Input
                                                 id={`variant-sku-${i}`}
                                                 placeholder="Contoh: TND-DOME4-MRH"
@@ -442,25 +474,44 @@ export function ProductFormDialog({
                                                     `variants.${i}.sku`,
                                                 )}
                                             />
-                                            <InputError
-                                                message={
-                                                    errors.variants?.[i]?.sku
-                                                        ?.message ??
-                                                    serverErrors[
-                                                    `variants.${i}.sku`
-                                                    ]
-                                                }
-                                            />
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label
-                                                htmlFor={`variant-stock-${i}`}
-                                            >
-                                                Stok fisik{' '}
-                                                <span className="text-destructive">
-                                                    *
-                                                </span>
-                                            </Label>
+                                        </FormField>
+                                        <FormField
+                                            htmlFor={`variant-stock-${i}`}
+                                            label={
+                                                <>
+                                                    Stok fisik{' '}
+                                                    <span className="text-destructive">
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
+                                            messages={
+                                                <>
+                                                    <InputError
+                                                        message={
+                                                            errors.variants?.[i]
+                                                                ?.stock
+                                                                ?.message ??
+                                                            serverErrors[
+                                                                `variants.${i}.stock`
+                                                            ]
+                                                        }
+                                                    />
+                                                    {isOutOfStock(
+                                                        watch(
+                                                            `variants.${i}.stock`,
+                                                        ),
+                                                    ) && (
+                                                        <p
+                                                            role="status"
+                                                            className="text-xs text-warning"
+                                                        >
+                                                            {ZERO_STOCK_HINT}
+                                                        </p>
+                                                    )}
+                                                </>
+                                            }
+                                        >
                                             <Input
                                                 id={`variant-stock-${i}`}
                                                 type="number"
@@ -471,35 +522,30 @@ export function ProductFormDialog({
                                                     { valueAsNumber: true },
                                                 )}
                                             />
-                                            <InputError
-                                                message={
-                                                    errors.variants?.[i]?.stock
-                                                        ?.message ??
-                                                    serverErrors[
-                                                    `variants.${i}.stock`
-                                                    ]
-                                                }
-                                            />
-                                            {isOutOfStock(
-                                                watch(`variants.${i}.stock`),
-                                            ) && (
-                                                <p
-                                                    role="status"
-                                                    className="text-xs text-warning"
-                                                >
-                                                    {ZERO_STOCK_HINT}
-                                                </p>
-                                            )}
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label
-                                                htmlFor={`variant-price-${i}`}
-                                            >
-                                                Harga per hari (Rp){' '}
-                                                <span className="text-destructive">
-                                                    *
-                                                </span>
-                                            </Label>
+                                        </FormField>
+                                        <FormField
+                                            htmlFor={`variant-price-${i}`}
+                                            label={
+                                                <>
+                                                    Harga per hari (Rp){' '}
+                                                    <span className="text-destructive">
+                                                        *
+                                                    </span>
+                                                </>
+                                            }
+                                            messages={
+                                                <InputError
+                                                    message={
+                                                        errors.variants?.[i]
+                                                            ?.rental_price_per_day
+                                                            ?.message ??
+                                                        serverErrors[
+                                                            `variants.${i}.rental_price_per_day`
+                                                        ]
+                                                    }
+                                                />
+                                            }
+                                        >
                                             <Controller
                                                 control={control}
                                                 name={`variants.${i}.rental_price_per_day`}
@@ -513,23 +559,23 @@ export function ProductFormDialog({
                                                     />
                                                 )}
                                             />
-                                            <InputError
-                                                message={
-                                                    errors.variants?.[i]
-                                                        ?.rental_price_per_day
-                                                        ?.message ??
-                                                    serverErrors[
-                                                    `variants.${i}.rental_price_per_day`
-                                                    ]
-                                                }
-                                            />
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label
-                                                htmlFor={`variant-deposit-${i}`}
-                                            >
-                                                Harga deposit / unit (Rp)
-                                            </Label>
+                                        </FormField>
+                                        <FormField
+                                            htmlFor={`variant-deposit-${i}`}
+                                            label="Harga deposit / unit (Rp)"
+                                            messages={
+                                                <InputError
+                                                    message={
+                                                        errors.variants?.[i]
+                                                            ?.deposit_per_unit
+                                                            ?.message ??
+                                                        serverErrors[
+                                                            `variants.${i}.deposit_per_unit`
+                                                        ]
+                                                    }
+                                                />
+                                            }
+                                        >
                                             <Controller
                                                 control={control}
                                                 name={`variants.${i}.deposit_per_unit`}
@@ -543,23 +589,20 @@ export function ProductFormDialog({
                                                     />
                                                 )}
                                             />
-                                            <InputError
-                                                message={
-                                                    errors.variants?.[i]
-                                                        ?.deposit_per_unit
-                                                        ?.message ??
-                                                    serverErrors[
-                                                    `variants.${i}.deposit_per_unit`
-                                                    ]
-                                                }
-                                            />
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label
-                                                htmlFor={`variant-weight-${i}`}
-                                            >
-                                                Berat (gram)
-                                            </Label>
+                                        </FormField>
+                                        <FormField
+                                            htmlFor={`variant-weight-${i}`}
+                                            label="Berat (gram)"
+                                            messages={
+                                                <InputError
+                                                    message={
+                                                        errors.variants?.[i]
+                                                            ?.weight_grams
+                                                            ?.message
+                                                    }
+                                                />
+                                            }
+                                        >
                                             <Input
                                                 id={`variant-weight-${i}`}
                                                 type="number"
@@ -570,14 +613,8 @@ export function ProductFormDialog({
                                                     { valueAsNumber: true },
                                                 )}
                                             />
-                                            <InputError
-                                                message={
-                                                    errors.variants?.[i]
-                                                        ?.weight_grams?.message
-                                                }
-                                            />
-                                        </div>
-                                    </div>
+                                        </FormField>
+                                    </FormGrid>
                                     <VariantValuesInput
                                         control={control}
                                         register={register}
@@ -806,9 +843,11 @@ function VariantValuesInput({
             </p>
             {fields.map((field, j) => (
                 <div key={field.id} className="flex flex-col gap-2">
-                    <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
-                        <div className="grid gap-1">
-                            <Label className="text-xs">Atribut</Label>
+                    <FormGrid className="grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-x-2 gap-y-2">
+                        <FormField
+                            label="Atribut"
+                            labelClassName="text-xs"
+                        >
                             <Select
                                 defaultValue={String(
                                     (
@@ -842,9 +881,11 @@ function VariantValuesInput({
                                     ))}
                                 </SelectContent>
                             </Select>
-                        </div>
-                        <div className="grid gap-1">
-                            <Label className="text-xs">Nilai</Label>
+                        </FormField>
+                        <FormField
+                            label="Nilai"
+                            labelClassName="text-xs"
+                        >
                             <Input
                                 placeholder="Merah, XL, 4 Orang..."
                                 disabled={processing}
@@ -852,22 +893,24 @@ function VariantValuesInput({
                                     `variants.${variantIndex}.values.${j}.value`,
                                 )}
                             />
-                        </div>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => remove(j)}
-                            disabled={fields.length <= 1}
-                            title={
-                                fields.length <= 1
-                                    ? 'Minimal satu atribut wajib diisi'
-                                    : 'Hapus atribut'
-                            }
-                        >
-                            <Trash2 />
-                        </Button>
-                    </div>
+                        </FormField>
+                        <FormAction>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => remove(j)}
+                                disabled={fields.length <= 1}
+                                title={
+                                    fields.length <= 1
+                                        ? 'Minimal satu atribut wajib diisi'
+                                        : 'Hapus atribut'
+                                }
+                            >
+                                <Trash2 />
+                            </Button>
+                        </FormAction>
+                    </FormGrid>
                     <InputError
                         message={
                             errors.variants?.[variantIndex]?.values?.[j]
@@ -875,10 +918,10 @@ function VariantValuesInput({
                             errors.variants?.[variantIndex]?.values?.[j]?.value
                                 ?.message ??
                             serverErrors[
-                            `variants.${variantIndex}.values.${j}.attribute_id`
+                                `variants.${variantIndex}.values.${j}.attribute_id`
                             ] ??
                             serverErrors[
-                            `variants.${variantIndex}.values.${j}.value`
+                                `variants.${variantIndex}.values.${j}.value`
                             ]
                         }
                     />
@@ -945,12 +988,14 @@ function VariantDurationPricesInput({
                 </p>
             </div>
             {fields.map((field, j) => (
-                <div
+                <FormGrid
                     key={field.id}
-                    className="grid grid-cols-[1fr_1fr_auto] items-end gap-2"
+                    className="grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-x-2 gap-y-2"
                 >
-                    <div className="grid gap-1">
-                        <Label className="text-xs">Durasi (hari)</Label>
+                    <FormField
+                        label="Durasi (hari)"
+                        labelClassName="text-xs"
+                    >
                         <Input
                             id={`variant-duration-days-${variantIndex}-${j}`}
                             type="number"
@@ -962,9 +1007,11 @@ function VariantDurationPricesInput({
                                 { valueAsNumber: true },
                             )}
                         />
-                    </div>
-                    <div className="grid gap-1">
-                        <Label className="text-xs">Harga Total (Rp)</Label>
+                    </FormField>
+                    <FormField
+                        label="Harga Total (Rp)"
+                        labelClassName="text-xs"
+                    >
                         <Controller
                             control={control}
                             name={`variants.${variantIndex}.duration_prices.${j}.price`}
@@ -978,16 +1025,18 @@ function VariantDurationPricesInput({
                                 />
                             )}
                         />
-                    </div>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => remove(j)}
-                    >
-                        <Trash2 />
-                    </Button>
-                </div>
+                    </FormField>
+                    <FormAction>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => remove(j)}
+                        >
+                            <Trash2 />
+                        </Button>
+                    </FormAction>
+                </FormGrid>
             ))}
             <div>
                 <Button

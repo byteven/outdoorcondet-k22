@@ -35,20 +35,20 @@ export function UserMenuContent({ user }: Props) {
                 </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {isCustomer && (
-                <>
-                    <DropdownMenuGroup>
-                        <DropdownMenuItem asChild>
-                            <Link
-                                className="block w-full cursor-pointer"
-                                href={edit()}
-                                prefetch
-                                onClick={cleanup}
-                            >
-                                <UserRoundIcon className="mr-2 size-4" />
-                                Profil
-                            </Link>
-                        </DropdownMenuItem>
+            <DropdownMenuGroup>
+                <DropdownMenuItem asChild>
+                    <Link
+                        className="block w-full cursor-pointer"
+                        href={edit()}
+                        prefetch
+                        onClick={cleanup}
+                    >
+                        <UserRoundIcon className="mr-2 size-4" />
+                        Profil
+                    </Link>
+                </DropdownMenuItem>
+                {isCustomer && (
+                    <>
                         <DropdownMenuItem asChild>
                             <Link
                                 className="block w-full cursor-pointer"
@@ -71,10 +71,10 @@ export function UserMenuContent({ user }: Props) {
                                 Riwayat Pesanan
                             </Link>
                         </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                </>
-            )}
+                    </>
+                )}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
                 <Link
                     className="block w-full cursor-pointer"

@@ -17,7 +17,7 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->role === UserRole::Customer;
+        return $this->user() !== null;
     }
 
     /**
@@ -35,13 +35,18 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            ...$this->profileRules($this->user()->id),
-            'phone_number' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:20'],
-            'emergency_contact' => ['required', 'string', 'max:255'],
-            'address' => ['required', 'string', 'max:2000'],
-            'social_media' => ['required', 'string', 'max:255'],
-        ];
+        $rules = $this->profileRules($this->user()->id);
+
+        if ($this->user()->role === UserRole::Customer) {
+            $rules += [
+                'phone_number' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:20'],
+                'emergency_contact' => ['required', 'string', 'max:255'],
+                'address' => ['required', 'string', 'max:2000'],
+                'social_media' => ['required', 'string', 'max:255'],
+            ];
+        }
+
+        return $rules;
     }
 
     /**

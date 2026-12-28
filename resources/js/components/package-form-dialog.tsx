@@ -4,6 +4,11 @@ import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { FormattedNumberInput } from '@/components/ui/formatted-number-input';
+import {
+    FormAction,
+    FormField,
+    FormGrid,
+} from '@/components/form-field';
 import { FormStepper } from '@/components/form-stepper';
 import InputError from '@/components/input-error';
 import {
@@ -411,14 +416,26 @@ export function PackageFormDialog({
                 >
                     {step === 0 && (
                         <div className="flex flex-col gap-4 py-2 pb-6">
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="package-name">
-                                        Nama paket{' '}
-                                        <span className="text-destructive">
-                                            *
-                                        </span>
-                                    </Label>
+                            <FormGrid className="md:grid-cols-2">
+                                <FormField
+                                    htmlFor="package-name"
+                                    label={
+                                        <>
+                                            Nama paket{' '}
+                                            <span className="text-destructive">
+                                                *
+                                            </span>
+                                        </>
+                                    }
+                                    messages={
+                                        <InputError
+                                            message={
+                                                errors.name?.message ??
+                                                serverErrors.name
+                                            }
+                                        />
+                                    }
+                                >
                                     <Input
                                         id="package-name"
                                         type="text"
@@ -426,17 +443,19 @@ export function PackageFormDialog({
                                         disabled={processing}
                                         {...register('name')}
                                     />
-                                    <InputError
-                                        message={
-                                            errors.name?.message ??
-                                            serverErrors.name
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="package-slug">
-                                        Slug URL
-                                    </Label>
+                                </FormField>
+                                <FormField
+                                    htmlFor="package-slug"
+                                    label="Slug URL"
+                                    messages={
+                                        <InputError
+                                            message={
+                                                errors.slug?.message ??
+                                                serverErrors.slug
+                                            }
+                                        />
+                                    }
+                                >
                                     <Input
                                         id="package-slug"
                                         type="text"
@@ -451,14 +470,8 @@ export function PackageFormDialog({
                                         disabled={processing}
                                         {...register('slug')}
                                     />
-                                    <InputError
-                                        message={
-                                            errors.slug?.message ??
-                                            serverErrors.slug
-                                        }
-                                    />
-                                </div>
-                            </div>
+                                </FormField>
+                            </FormGrid>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="package-description">
@@ -633,14 +646,42 @@ export function PackageFormDialog({
                                         key={field.id}
                                         className="flex flex-col gap-3 rounded-lg border border-border p-4"
                                     >
-                                        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_120px_auto]">
-                                            <div className="grid gap-1">
-                                                <Label className="text-xs">
-                                                    Produk{' '}
-                                                    <span className="text-destructive">
-                                                        *
-                                                    </span>
-                                                </Label>
+                                        <FormGrid className="gap-x-3 gap-y-3 sm:grid-cols-[1fr_120px_auto]">
+                                            <FormField
+                                                label={
+                                                    <>
+                                                        Produk{' '}
+                                                        <span className="text-destructive">
+                                                            *
+                                                        </span>
+                                                    </>
+                                                }
+                                                labelClassName="text-xs"
+                                                messages={
+                                                    <>
+                                                        <InputError
+                                                            message={
+                                                                errors.items?.[i]
+                                                                    ?.product_id
+                                                                    ?.message ??
+                                                                serverErrors[
+                                                                    `items.${i}.product_id`
+                                                                ]
+                                                            }
+                                                        />
+                                                        {isProductDeleted && (
+                                                            <p className="flex items-center gap-1 text-xs text-destructive">
+                                                                <AlertTriangle className="size-3.5 shrink-0" />
+                                                                Produk sudah
+                                                                dihapus. Pilih
+                                                                produk pengganti
+                                                                atau hapus item
+                                                                ini.
+                                                            </p>
+                                                        )}
+                                                    </>
+                                                }
+                                            >
                                                 <Select
                                                     value={
                                                         productId
@@ -724,29 +765,23 @@ export function PackageFormDialog({
                                                         )}
                                                     </SelectContent>
                                                 </Select>
-                                                <InputError
-                                                    message={
-                                                        errors.items?.[i]
-                                                            ?.product_id
-                                                            ?.message ??
-                                                        serverErrors[
-                                                            `items.${i}.product_id`
-                                                        ]
-                                                    }
-                                                />
-                                                {isProductDeleted && (
-                                                    <p className="flex items-center gap-1 text-xs text-destructive">
-                                                        <AlertTriangle className="size-3.5 shrink-0" />
-                                                        Produk sudah dihapus.
-                                                        Pilih produk pengganti
-                                                        atau hapus item ini.
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-xs">
-                                                    Jumlah
-                                                </Label>
+                                            </FormField>
+                                            <FormField
+                                                label="Jumlah"
+                                                labelClassName="text-xs"
+                                                messages={
+                                                    <InputError
+                                                        message={
+                                                            errors.items?.[i]
+                                                                ?.quantity
+                                                                ?.message ??
+                                                            serverErrors[
+                                                                `items.${i}.quantity`
+                                                            ]
+                                                        }
+                                                    />
+                                                }
+                                            >
                                                 <Input
                                                     type="number"
                                                     min={1}
@@ -758,30 +793,24 @@ export function PackageFormDialog({
                                                         },
                                                     )}
                                                 />
-                                                <InputError
-                                                    message={
-                                                        errors.items?.[i]
-                                                            ?.quantity
-                                                            ?.message ??
-                                                        serverErrors[
-                                                            `items.${i}.quantity`
-                                                        ]
+                                            </FormField>
+                                            <FormAction>
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    disabled={
+                                                        processing ||
+                                                        itemFields.length <= 1
                                                     }
-                                                />
-                                            </div>
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="sm"
-                                                disabled={
-                                                    processing ||
-                                                    itemFields.length <= 1
-                                                }
-                                                onClick={() => removeItem(i)}
-                                            >
-                                                <Trash2 />
-                                            </Button>
-                                        </div>
+                                                    onClick={() =>
+                                                        removeItem(i)
+                                                    }
+                                                >
+                                                    <Trash2 />
+                                                </Button>
+                                            </FormAction>
+                                        </FormGrid>
 
                                         <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-border/60 p-3 text-sm">
                                             <span className="flex flex-col">
@@ -1060,41 +1089,86 @@ export function PackageFormDialog({
                                     )}
                             </div>
 
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div className="grid gap-2">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <Label htmlFor="package-daily-price">
+                            <FormGrid className="md:grid-cols-2">
+                                <FormField
+                                    htmlFor="package-daily-price"
+                                    label={
+                                        <>
                                             Harga 1 hari (Rp){' '}
                                             <span className="text-destructive">
                                                 *
                                             </span>
-                                        </Label>
-                                        {priceBreakdown.hasAvailableItems &&
-                                            (!followOriginalPrice ||
-                                                Number(watchedDailyPrice) !==
-                                                    priceBreakdown.min) && (
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => {
-                                                        setFollowOriginalPrice(
-                                                            true,
-                                                        );
-                                                        setValue(
-                                                            'daily_price',
-                                                            priceBreakdown.min,
-                                                            {
-                                                                shouldDirty: true,
-                                                                shouldValidate: true,
-                                                            },
-                                                        );
-                                                    }}
+                                        </>
+                                    }
+                                    labelAction={
+                                        priceBreakdown.hasAvailableItems &&
+                                        (!followOriginalPrice ||
+                                            Number(watchedDailyPrice) !==
+                                                priceBreakdown.min) ? (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => {
+                                                    setFollowOriginalPrice(
+                                                        true,
+                                                    );
+                                                    setValue(
+                                                        'daily_price',
+                                                        priceBreakdown.min,
+                                                        {
+                                                            shouldDirty: true,
+                                                            shouldValidate: true,
+                                                        },
+                                                    );
+                                                }}
+                                            >
+                                                Gunakan harga asli
+                                            </Button>
+                                        ) : null
+                                    }
+                                    messages={
+                                        <>
+                                            {followOriginalPrice &&
+                                            priceBreakdown.hasAvailableItems ? (
+                                                <p className="text-xs text-muted-foreground">
+                                                    Terisi otomatis dari harga
+                                                    asli (harga terendah bila
+                                                    berupa rentang). Anda tetap
+                                                    dapat mengisi harga sendiri.
+                                                </p>
+                                            ) : priceBreakdown.hasAvailableItems ? (
+                                                <p className="text-xs text-muted-foreground">
+                                                    Harga diisi manual. Klik
+                                                    "Gunakan harga asli" untuk
+                                                    mengikuti penjumlahan harga
+                                                    item.
+                                                </p>
+                                            ) : null}
+                                            {priceComparison && (
+                                                <p
+                                                    className={
+                                                        priceComparison.tone ===
+                                                        'success'
+                                                            ? 'text-xs font-medium text-success'
+                                                            : priceComparison.tone ===
+                                                                'warning'
+                                                              ? 'text-xs font-medium text-warning'
+                                                              : 'text-xs text-muted-foreground'
+                                                    }
                                                 >
-                                                    Gunakan harga asli
-                                                </Button>
+                                                    {priceComparison.label}
+                                                </p>
                                             )}
-                                    </div>
+                                            <InputError
+                                                message={
+                                                    errors.daily_price?.message ??
+                                                    serverErrors.daily_price
+                                                }
+                                            />
+                                        </>
+                                    }
+                                >
                                     <Controller
                                         control={control}
                                         name="daily_price"
@@ -1113,47 +1187,20 @@ export function PackageFormDialog({
                                             />
                                         )}
                                     />
-                                    {followOriginalPrice &&
-                                    priceBreakdown.hasAvailableItems ? (
-                                        <p className="text-xs text-muted-foreground">
-                                            Terisi otomatis dari harga asli
-                                            (harga terendah bila berupa
-                                            rentang). Anda tetap dapat mengisi
-                                            harga sendiri.
-                                        </p>
-                                    ) : priceBreakdown.hasAvailableItems ? (
-                                        <p className="text-xs text-muted-foreground">
-                                            Harga diisi manual. Klik "Gunakan
-                                            harga asli" untuk mengikuti
-                                            penjumlahan harga item.
-                                        </p>
-                                    ) : null}
-                                    {priceComparison && (
-                                        <p
-                                            className={
-                                                priceComparison.tone ===
-                                                'success'
-                                                    ? 'text-xs font-medium text-success'
-                                                    : priceComparison.tone ===
-                                                        'warning'
-                                                      ? 'text-xs font-medium text-warning'
-                                                      : 'text-xs text-muted-foreground'
+                                </FormField>
+                                <FormField
+                                    htmlFor="package-deposit"
+                                    label="Deposit per paket (Rp)"
+                                    messages={
+                                        <InputError
+                                            message={
+                                                errors.deposit_per_package
+                                                    ?.message ??
+                                                serverErrors.deposit_per_package
                                             }
-                                        >
-                                            {priceComparison.label}
-                                        </p>
-                                    )}
-                                    <InputError
-                                        message={
-                                            errors.daily_price?.message ??
-                                            serverErrors.daily_price
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="package-deposit">
-                                        Deposit per paket (Rp)
-                                    </Label>
+                                        />
+                                    }
+                                >
                                     <Controller
                                         control={control}
                                         name="deposit_per_package"
@@ -1167,15 +1214,8 @@ export function PackageFormDialog({
                                             />
                                         )}
                                     />
-                                    <InputError
-                                        message={
-                                            errors.deposit_per_package
-                                                ?.message ??
-                                            serverErrors.deposit_per_package
-                                        }
-                                    />
-                                </div>
-                            </div>
+                                </FormField>
+                            </FormGrid>
 
                             <div className="flex flex-col gap-2 rounded-lg border border-border p-4">
                                 <div>
@@ -1189,14 +1229,27 @@ export function PackageFormDialog({
                                 </div>
 
                                 {durationFields.map((field, i) => (
-                                    <div
+                                    <FormGrid
                                         key={field.id}
-                                        className="grid grid-cols-[1fr_1fr_auto] items-end gap-2"
+                                        className="grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-x-2 gap-y-2"
                                     >
-                                        <div className="grid gap-1">
-                                            <Label className="text-xs">
-                                                Durasi (hari)
-                                            </Label>
+                                        <FormField
+                                            label="Durasi (hari)"
+                                            labelClassName="text-xs"
+                                            messages={
+                                                <InputError
+                                                    message={
+                                                        errors.duration_prices?.[
+                                                            i
+                                                        ]?.duration_days
+                                                            ?.message ??
+                                                        serverErrors[
+                                                            `duration_prices.${i}.duration_days`
+                                                        ]
+                                                    }
+                                                />
+                                            }
+                                        >
                                             <Input
                                                 type="number"
                                                 min={2}
@@ -1209,21 +1262,23 @@ export function PackageFormDialog({
                                                     },
                                                 )}
                                             />
-                                            <InputError
-                                                message={
-                                                    errors.duration_prices?.[i]
-                                                        ?.duration_days
-                                                        ?.message ??
-                                                    serverErrors[
-                                                        `duration_prices.${i}.duration_days`
-                                                    ]
-                                                }
-                                            />
-                                        </div>
-                                        <div className="grid gap-1">
-                                            <Label className="text-xs">
-                                                Harga total (Rp)
-                                            </Label>
+                                        </FormField>
+                                        <FormField
+                                            label="Harga total (Rp)"
+                                            labelClassName="text-xs"
+                                            messages={
+                                                <InputError
+                                                    message={
+                                                        errors.duration_prices?.[
+                                                            i
+                                                        ]?.price?.message ??
+                                                        serverErrors[
+                                                            `duration_prices.${i}.price`
+                                                        ]
+                                                    }
+                                                />
+                                            }
+                                        >
                                             <Controller
                                                 control={control}
                                                 name={`duration_prices.${i}.price`}
@@ -1237,26 +1292,21 @@ export function PackageFormDialog({
                                                     />
                                                 )}
                                             />
-                                            <InputError
-                                                message={
-                                                    errors.duration_prices?.[i]
-                                                        ?.price?.message ??
-                                                    serverErrors[
-                                                        `duration_prices.${i}.price`
-                                                    ]
+                                        </FormField>
+                                        <FormAction>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                disabled={processing}
+                                                onClick={() =>
+                                                    removeDuration(i)
                                                 }
-                                            />
-                                        </div>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            disabled={processing}
-                                            onClick={() => removeDuration(i)}
-                                        >
-                                            <Trash2 />
-                                        </Button>
-                                    </div>
+                                            >
+                                                <Trash2 />
+                                            </Button>
+                                        </FormAction>
+                                    </FormGrid>
                                 ))}
 
                                 <InputError

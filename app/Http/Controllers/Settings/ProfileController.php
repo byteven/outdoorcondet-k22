@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\UserRole;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,8 +30,8 @@ class ProfileController extends Controller
     ];
 
     /**
-     * Show the customer's profile settings page (CU-02).
-     * Khusus role customer, admin ditolak via middleware can:access-customer.
+     * Show the authenticated user's profile settings page.
+     * Customer mendapat data pelanggan, admin hanya data akun.
      */
     public function edit(Request $request): Response
     {
@@ -51,7 +52,8 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the customer's profile information (data diri + KYC).
+     * Update the authenticated user's profile information.
+     * Data pelanggan hanya disimpan untuk role customer.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
@@ -69,6 +71,10 @@ class ProfileController extends Controller
             }
 
             $user->save();
+
+            if ($user->role !== UserRole::Customer) {
+                return;
+            }
 
             $customer = $user->customer()->firstOrNew([]);
 
